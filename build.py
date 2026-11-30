@@ -4671,12 +4671,14 @@ def brief(lang="en"):
                 + (f'    {_nb}' if _nb.startswith("<ul") else f'    <p class="bp">{_nb}</p>')
                 + '</section>') if _news else ""
 
+    # The series standfirst, unless the theme has its own headline and lede.
+    _gsub = "" if theme in headlines else f'''<p class="bsub">{(L("A monthly snapshot of AI in the Swedish labour market from the AI-Econ Lab, from public data.", "En månatlig överblick över AI på den svenska arbetsmarknaden från AI-Econ Lab, från öppna data.") if theme in SWEDEN_ONLY_THEMES else L("A monthly snapshot of AI in the labour market from the AI-Econ Lab, covering international trends with Sweden in more depth, from public data.", "En månatlig överblick över AI på arbetsmarknaden från AI-Econ Lab, med internationella trender och Sverige på djupet, från öppna data."))}
+        {L("This month","Denna månad")}: {h(th_title)}{"" if th_title.rstrip()[-1:] in "?!." else "."}</p>'''
     body = f"""<div class="wrap brief"><article class="briefsheet">
   <header class="bhead">
     <div><p class="kicker">{L("AIEL Monitor · monthly brief","AIEL Monitor · månadsbrev")} · {issue}{(" · " + L("the year in review","året i backspegeln")) if theme in headlines else ""}</p>
       <h1 class="btitle">{h(headlines[theme]) if theme in headlines else L("AI and the labour market","AI och arbetsmarknaden") + ", " + mname + " " + str(today.year)}</h1>
-      {f'<p class="bsub blede">{setups[theme]}</p>' if theme in headlines else ""}<p class="bsub"{' style="display:none"' if theme in headlines else ""}>{(L("A monthly snapshot of AI in the Swedish labour market from the AI-Econ Lab, from public data.", "En månatlig överblick över AI på den svenska arbetsmarknaden från AI-Econ Lab, från öppna data.") if theme in SWEDEN_ONLY_THEMES else L("A monthly snapshot of AI in the labour market from the AI-Econ Lab, covering international trends with Sweden in more depth, from public data.", "En månatlig överblick över AI på arbetsmarknaden från AI-Econ Lab, med internationella trender och Sverige på djupet, från öppna data."))}
-        {L("This month","Denna månad")}: {h(th_title)}{"" if th_title.rstrip()[-1:] in "?!." else "."}</p></div>
+      {f'<p class="bsub blede">{setups[theme]}</p>' if theme in headlines else ""}{_gsub}</div>
     <div class="bactions">
       <button class="btn primary" id="printbrief" type="button">{L("↓ Download PDF","↓ Ladda ner PDF")}</button>
       {subscribe}
