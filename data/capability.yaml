@@ -4,7 +4,7 @@ meta:
   epoch_asof: '2026-11-10'
   epoch_multiple: 5.09
   epoch_n_models: 333
-flag: External series · checked 27 Nov 2026 · two figures awaiting a source update
+flag: External series · checked 30 Nov 2026 · two figures awaiting a source update
 intro: 'Everything above measures AI in the labour market; this small module tracks the technology itself,
   in the most work-relevant unit there is: how much human working time a single AI run can replace. The
   frontier is jagged, and it moves fast: on novel interactive worlds, where the goal must be inferred
@@ -54,28 +54,28 @@ caveat: These are external research series, quoted with their dates; we summaris
   model table on every refresh; the METR figures are checked against the source's own published measurements
   on every refresh and read by hand when they move; the ARC-AGI figure is checked against the leaderboard's
   own data file on every refresh and daily. Each tile carries its own date.
-checked: '2026-11-27'
+checked: '2026-11-30'
 reviewed:
   arc: '2026-11-27'
   metr: '2026-09-04'
 verified:
   metr:
-    'on': '2026-11-27'
+    'on': '2026-11-30'
     doubling_days: 128.744
     top_p50_hours: 17.41
     second_p50_hours: 11.98
   arc:
-    'on': '2026-11-27'
+    'on': '2026-11-30'
     standard_top_pct: 81.2
     adapter_top_pct: 100
 checks_configured:
 - arc
 - metr
 stale:
-- METR Time Horizon 1.1 · above 16 h unreliable on this task suite · May 2026 (210 days old)
-- METR Time Horizon 1.1 · doubling time · May 2026 (210 days old)
+- METR Time Horizon 1.1 · above 16 h unreliable on this task suite · May 2026 (213 days old)
+- METR Time Horizon 1.1 · doubling time · May 2026 (213 days old)
 stale_days:
-- 210
-- 210
+- 213
+- 213
 undated: []
 notes: []
