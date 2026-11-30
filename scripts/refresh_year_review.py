@@ -197,6 +197,16 @@ def ad_lines() -> tuple[dict, dict, str, str]:
                          "part": bool(y == YEARS[-1])})
         labels = sorted(set(sub.label.dropna()))
         groups[key] = {k: v for k, v in g.items()} | {"labels": labels, "series": rows}
+
+    # The benchmark the office group is read against: ALL occupations, from the same file, the
+    # same distinct-ad columns and the same years, so the two lines on the December chart are
+    # like for like (added 30 Nov 2026, when the chart became office against all jobs).
+    t = occ.groupby("y")[["total_dd", "floor_dd"]].sum()
+    national["all_occupations"] = [
+        {"year": int(y), "ads": int(t.loc[y, "total_dd"]), "floor_n": int(t.loc[y, "floor_dd"]),
+         "floor_pct": round(float(t.loc[y, "floor_dd"] / t.loc[y, "total_dd"] * 100), 2),
+         "part": bool(y == YEARS[-1])}
+        for y in t.index if int(y) >= HIST_FROM]
     return national, groups, cov_en, cov_sv
 
 

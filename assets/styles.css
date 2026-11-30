@@ -898,3 +898,21 @@ ul.tight li{margin:2px 0}
 .ovcard .obasewrap{color:var(--muted)}
 .ovcard .odoors a{color:var(--blue);text-decoration:none}.ovcard .odoors a:hover{text-decoration:underline}
 .ovcard:hover{transform:none}
+
+/* December 2026 brief (year in review): headline lede, four big numbers, one hero chart. */
+.blede{font-size:16px;color:var(--ink);max-width:68ch;line-height:1.5}
+.ytiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 16px}
+.ytile{border-top:3px solid var(--c1);padding:8px 2px 0;display:flex;flex-direction:column;gap:2px}
+.ynum{font-family:var(--serif);font-size:34px;font-weight:700;line-height:1;color:var(--c1)}
+.ylab{font-size:13px;line-height:1.3;color:var(--ink)}
+.yfrom{font-size:12px;color:var(--ink-2)}
+.bh2--inchart{margin:4px 0 2px}
+@media print{
+  .blede{font-size:11.2pt;line-height:1.42;margin-top:8px;max-width:none}
+  .btitle{font-size:21pt}
+  .ytiles{gap:8px;margin:3px 0 9px}
+  .ynum{font-size:26pt}
+  .ylab{font-size:9.3pt}
+  .yfrom{font-size:8.6pt}
+  .bchart svg.review{max-height:80mm}
+}

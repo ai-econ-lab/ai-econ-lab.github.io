@@ -95,6 +95,42 @@ ads:
     pct: 26
   - year: 2026
     pct: 40
+  all_occupations:
+  - year: 2020
+    ads: 355683
+    floor_n: 1209
+    floor_pct: 0.34
+    part: false
+  - year: 2021
+    ads: 485567
+    floor_n: 1732
+    floor_pct: 0.36
+    part: false
+  - year: 2022
+    ads: 630208
+    floor_n: 2220
+    floor_pct: 0.35
+    part: false
+  - year: 2023
+    ads: 525782
+    floor_n: 1823
+    floor_pct: 0.35
+    part: false
+  - year: 2024
+    ads: 441745
+    floor_n: 1991
+    floor_pct: 0.45
+    part: false
+  - year: 2025
+    ads: 413975
+    floor_n: 2206
+    floor_pct: 0.53
+    part: false
+  - year: 2026
+    ads: 349759
+    floor_n: 2099
+    floor_pct: 0.6
+    part: true
 groups:
   office:
     name_en: office professions
