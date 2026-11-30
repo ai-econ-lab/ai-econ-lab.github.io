@@ -40,4 +40,4 @@ months:
   # Built 30 Nov 2026 (ML approved the proposal the same day): its own theme, no longer the
   # exposure placeholder that repeated July. Numbers from scripts/refresh_year_review.py.
   # Title (ML, 30 Nov 2026): job advertisements are employers' wish lists.
-  12: {title_en: "AI on employers' wish lists: the year in review", title_sv: "AI på arbetsgivarnas önskelistor: året i backspegeln", theme: review}
+  12: {title_en: "AI on employers' wish lists, a year in review", title_sv: "AI på arbetsgivarnas önskelistor, ett år i backspegeln", theme: review}
