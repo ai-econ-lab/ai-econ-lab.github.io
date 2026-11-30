@@ -23,11 +23,11 @@ SOURCES
    advertisements), read from the ai-monitor derived series via monitor_root:
    - national strict share (`floor`): advertisements asking for a named AI skill in the role
      itself; and the generative-AI share of all advertisements naming an AI skill;
-   - by occupational group (series_ssyk4.csv), BOTH measures, kept apart and named by their own
-     definitions (see memory reference_monitor_two_measures): `floor` = the role itself asks
-     for a named AI skill; `broad` = a named AI skill appears anywhere in the advertisement,
-     the employer's description of itself included. Never mix them in one sentence as if
-     they were one series.
+   - for one occupational group, office professions (series_ssyk4.csv), on the same strict
+     measure. The broad count (a named AI skill anywhere in the advertisement) is kept in the
+     yaml for reference but is not printed; never put the two in one sentence as one series
+     (memory reference_monitor_two_measures). A schools-and-care cut was drafted and dropped
+     by ML on 30 Nov 2026.
 
 The 2026 job-ad point is a part year; its coverage (e.g. January-September) is read from the
 quarters present in the derived series, not typed.
@@ -65,19 +65,9 @@ MONTHS_SV = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "aug
 GROUPS = {
     "office": {
         "name_en": "office professions", "name_sv": "kontorsyrken",
-        "gloss_en": "marketing, organisation development, law, planning, HR, auditing and control, case officers, office assistants",
-        "gloss_sv": "marknadsföring, organisationsutveckling, juridik, planering, HR, revision och controlling, handläggare, kontorsassistenter",
+        "gloss_en": "marketing, HR, law and case handling",
+        "gloss_sv": "marknadsföring, HR, juridik och handläggning",
         "codes": ["2431", "2421", "2614", "2615", "2422", "2423", "3359", "4119", "2411", "2412"]},
-    "schools": {
-        "name_en": "schools", "name_sv": "skolan",
-        "gloss_en": "preschool and school teachers, special-needs teachers, school heads",
-        "gloss_sv": "förskollärare och lärare, speciallärare, rektorer",
-        "codes": ["2341", "2330", "2351", "1410", "2342", "2343"]},
-    "care": {
-        "name_en": "care", "name_sv": "vården och omsorgen",
-        "gloss_en": "assistant nurses, nurses, midwives",
-        "gloss_sv": "undersköterskor, sjuksköterskor, barnmorskor",
-        "codes": ["5321", "2221", "2222", "2223"]},
 }
 
 

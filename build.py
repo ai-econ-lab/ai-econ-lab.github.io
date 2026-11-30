@@ -3921,9 +3921,8 @@ def brief(lang="en"):
     # vintage breaks the pattern, the build stops and the sentence is rewritten.
     _ym = YR["meta"]; _yp = YR["population"]; _yf = YR["firms"]["series"]; _ya = YR["ads"]["series"]
     _ga, _gy, _gw = (_yp[k]["series"] for k in ("genai_all", "genai_young", "genai_work"))
-    _go, _gs, _gc = (YR["groups"][k] for k in ("office", "schools", "care"))
-    _os_ = {r["year"]: r for r in _go["series"]}; _ss = {r["year"]: r for r in _gs["series"]}
-    _cs = {r["year"]: r for r in _gc["series"]}
+    _go = YR["groups"]["office"]
+    _os_ = {r["year"]: r for r in _go["series"]}
     _y0, _y1 = _ym["years"][0], _ym["years"][-1]
     _yprev = _ym["years"][-2]
     _flat = [_os_[y]["floor_pct"] for y in _os_ if y < _yprev]
@@ -3931,15 +3930,10 @@ def brief(lang="en"):
             and _os_[_y1]["floor_pct"] >= 2 * _os_[_yprev]["floor_pct"]):
         raise SystemExit("brief: office professions no longer 'flat, then more than doubled in a year'. "
                          "Reword takeaways['review'].")
-    if not (_ss[_y1]["floor_pct"] < 0.1 and _cs[_y1]["floor_n"] == 0
-            and _ss[_y1]["broad_pct"] > 3 * _ss[_yprev]["broad_pct"]):
-        raise SystemExit("brief: schools and care no longer 'mention AI more, require it almost never'. "
-                         "Reword takeaways['review'].")
     if not any(r.get("break") for r in _yf):
         raise SystemExit("brief: the firm series no longer crosses SCB's SNI 2025 break; drop the asterisk note.")
     def _p(v, dec=0): return svn(f"{v:.{dec}f}")
     _cov = _ym["part_coverage_sv"] if sv else _ym["part_coverage_en"]
-    _n_sv = lambda n: f"{n:,}".replace(",", "\u00a0") if sv else f"{n:,}"
 
     takeaways = {
         "review": L(
@@ -3950,12 +3944,9 @@ def brief(lang="en"):
             f"{_yf[0]['pct']}% to {_yf[-1]['pct']}%*. Employers changed what they ask for more slowly. The "
             f"share of job advertisements whose role requires a named AI skill rose from {_p(_ya[0]['pct'], 2)}% "
             f"to {_p(_ya[-1]['pct'], 2)}%. What is new is where that demand appears. In office professions "
-            f"({_go['gloss_en']}) the same share stayed between {_p(min(_flat), 2)}% and {_p(max(_flat), 2)}% "
+            f"such as {_go['gloss_en']}, the same share stayed between {_p(min(_flat), 2)}% and {_p(max(_flat), 2)}% "
             f"from {min(_os_)} to {_yprev - 1}, then reached {_p(_os_[_yprev]['floor_pct'], 2)}% in {_yprev} and "
-            f"{_p(_os_[_y1]['floor_pct'], 2)}% in {_y1}. In schools and care, more advertisements now name an AI "
-            f"skill somewhere in the text, in schools {_p(_ss[_yprev]['broad_pct'], 2)}% in {_yprev} against "
-            f"{_p(_ss[_y1]['broad_pct'], 2)}% in {_y1}. Yet the role itself almost never requires it: "
-            f"{_ss[_y1]['floor_n']} of {_n_sv(_ss[_y1]['ads'])} school advertisements in {_y1}, and none in care.",
+            f"{_p(_os_[_y1]['floor_pct'], 2)}% in {_y1}, more than double in a year.",
             f"Generativ AI blev en del av vardagen på två år. År {_y0} hade {_ga[0]['pct']} procent av "
             f"alla mellan 16 och 74 år i Sverige använt den. År {_y1} var andelen {_ga[-1]['pct']} procent, och "
             f"{_gy[-1]['pct']} procent bland dem mellan 16 och 24 år. Användningen i arbetet ökade från {_gw[0]['pct']} till "
@@ -3963,13 +3954,10 @@ def brief(lang="en"):
             f"steg andelen som använder någon AI från {_yf[0]['pct']} till {_yf[-1]['pct']} procent*. "
             f"Arbetsgivarnas krav har ändrats långsammare. Andelen jobbannonser där tjänsten kräver en namngiven "
             f"AI-kompetens steg från {_p(_ya[0]['pct'], 2)} till {_p(_ya[-1]['pct'], 2)} procent. Det nya är var "
-            f"efterfrågan dyker upp. I kontorsyrken ({_go['gloss_sv']}) låg samma andel mellan "
+            f"efterfrågan dyker upp. I kontorsyrken som {_go['gloss_sv']} låg samma andel mellan "
             f"{_p(min(_flat), 2)} och {_p(max(_flat), 2)} procent {min(_os_)} till {_yprev - 1}, och nådde sedan "
             f"{_p(_os_[_yprev]['floor_pct'], 2)} procent {_yprev} och {_p(_os_[_y1]['floor_pct'], 2)} procent "
-            f"{_y1}. I skolan och i vård och omsorg nämner fler annonser nu en AI-kompetens någonstans i texten, i skolan "
-            f"{_p(_ss[_yprev]['broad_pct'], 2)} procent {_yprev} mot {_p(_ss[_y1]['broad_pct'], 2)} procent {_y1}. "
-            f"Men tjänsten i sig kräver det nästan aldrig: {_ss[_y1]['floor_n']} av {_n_sv(_ss[_y1]['ads'])} "
-            f"skolannonser {_y1}, och inga i vård och omsorg."),
+            f"{_y1}, mer än en fördubbling på ett år."),
         "jobquality": L(
             f"The most AI-exposed third of occupations looks like what work-environment research calls "
             f"active jobs: more demanding and more autonomous. In the most exposed occupations, on average "
@@ -4180,9 +4168,11 @@ def brief(lang="en"):
     srcnotes = {
         "review": L(
             " * From 2026 SCB codes firms by new industry codes (SNI 2025); firms with ten or more "
-            "employees remain comparable. Hollow points are part years.",
+            "employees remain comparable. Hollow points are part years. Office professions are SSYK "
+            + ", ".join(sorted(YR["groups"]["office"]["codes"])) + ".",
             " * Från 2026 kodar SCB företagen med nya branschkoder (SNI 2025); företag med tio anställda "
-            "eller fler går fortfarande att jämföra. Ofyllda punkter avser del av år."),
+            "eller fler går fortfarande att jämföra. Ofyllda punkter avser del av år. Kontorsyrkena är SSYK "
+            + ", ".join(sorted(YR["groups"]["office"]["codes"])) + "."),
         "adoption": L(
             " * No 2021 figure is published for these rows.",
             " * Inget värde för 2021 publiceras för dessa rader."),
@@ -4396,13 +4386,13 @@ def brief(lang="en"):
             f"occupation groups rest on small numbers ({_os_[_y1]['floor_n']} office advertisements in {_y1}), "
             f"and advertising fell after 2022 as interest rates rose, so the shares describe the "
             f"advertisements and do not show whether AI created or replaced jobs. In 2027 we will follow "
-            f"whether office demand keeps rising, and whether schools move from mentioning AI to requiring it.",
+            f"whether office demand keeps rising and spreads to more occupations.",
             f"Linjerna kommer från olika källor och mäter olika saker. En person som har provat en chattbot, "
             f"ett företag som använder ett AI-verktyg och en annons som kräver en kompetens är tre olika saker. "
             f"Yrkesgrupperna vilar på små tal ({_os_[_y1]['floor_n']} kontorsannonser {_y1}), och annonseringen "
             f"minskade efter 2022 när räntorna steg, så andelarna beskriver annonserna och visar inte "
             f"om AI skapat eller ersatt jobb. Under 2027 följer vi om efterfrågan i kontorsyrkena fortsätter "
-            f"att öka och om skolan går från att nämna AI till att kräva det."),
+            f"att öka och sprids till fler yrken."),
         "jobquality": L(
             "Both comparisons are descriptive. The exposed occupations are also more qualified, so much "
             "of the gap in working conditions reflects the kind of work rather than AI, and the 2024 "
