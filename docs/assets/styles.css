@@ -916,3 +916,7 @@ ul.tight li{margin:2px 0}
   .yfrom{font-size:8.6pt}
   .bchart svg.review{max-height:80mm}
 }
+
+.bnews{columns:2;column-gap:22px;margin:4px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.bnews li{break-inside:avoid;margin:0 0 5px}
+@media print{.bnews{font-size:8.2pt;line-height:1.3;column-gap:16px}.bnews li{margin-bottom:3px}}

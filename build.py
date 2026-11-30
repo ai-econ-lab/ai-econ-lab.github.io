@@ -2183,8 +2183,8 @@ def review_svg(yr, lang="en"):
     years = [r["year"] for r in allj]
     if years != [r["year"] for r in offs]:
         raise SystemExit("review_svg: office and all-occupation series cover different years")
-    W, H = 900, 350
-    x0, x1, top, bot = 74, 700, 36, 310
+    W, H = 900, 262
+    x0, x1, top, bot = 74, 700, 32, 226
     hi = 0.1 * (int(max(r["floor_pct"] for r in allj + offs) / 0.1) + 1)
     X = lambda y: x0 + years.index(y) / (len(years) - 1) * (x1 - x0)
     Y = lambda v: bot - v / hi * (bot - top)
@@ -4422,16 +4422,14 @@ def brief(lang="en"):
                                            L("What it does not show", "Vad det inte visar")))
     limits = {
         "review": L(
-            f"The four numbers measure use; the chart measures what employers require, which moves "
-            f"later and more slowly. The office group is small ({_os_[_y1]['floor_n']} advertisements "
-            f"requiring AI in {_y1}), and the shares describe advertisements, not whether AI created or "
-            f"replaced jobs. In 2027 we will follow whether office demand keeps rising, and whether it "
-            f"spreads to more occupations.",
-            f"De fyra siffrorna mäter användning; diagrammet mäter vad arbetsgivarna kräver, och det "
-            f"ändras senare och långsammare. Kontorsgruppen är liten ({_os_[_y1]['floor_n']} annonser som "
-            f"kräver AI {_y1}), och andelarna beskriver annonser, inte om AI har skapat eller ersatt jobb. "
-            f"Under 2027 följer vi om efterfrågan i kontorsyrkena fortsätter att öka och om den sprids "
-            f"till fler yrken."),
+            f"The four numbers measure use, the chart what employers require. The office group is small "
+            f"({_os_[_y1]['floor_n']} advertisements requiring AI in {_y1}), and the shares do not show "
+            f"whether AI created or replaced jobs. In 2027 we will follow whether office demand keeps "
+            f"rising and spreads to more occupations.",
+            f"De fyra siffrorna mäter användning, diagrammet vad arbetsgivarna kräver. Kontorsgruppen är "
+            f"liten ({_os_[_y1]['floor_n']} annonser som kräver AI {_y1}), och andelarna visar inte om AI "
+            f"har skapat eller ersatt jobb. Under 2027 följer vi om efterfrågan i kontorsyrkena fortsätter "
+            f"att öka och sprids till fler yrken."),
         "jobquality": L(
             "Both comparisons are descriptive. The exposed occupations are also more qualified, so much "
             "of the gap in working conditions reflects the kind of work rather than AI, and the 2024 "
@@ -4611,6 +4609,29 @@ def brief(lang="en"):
     # 2026-09 item on 6 Sep 2026: two Swedish wording fixes, "för fem yrkesklassificeringar"
     # and the "Kom igång" sentence, are his).
     LABNEWS = {
+        # December 2026, the year in review: the lab's and the cluster's year in one compact list.
+        # Every item is already public in data/news.yaml, data/people.yaml or data/cluster.yaml
+        # (ML, 30 Nov 2026: "give a sense of our activities in the lab and cluster"). Cluster
+        # items carry full credit (cluster.yaml rule 1).
+        "2026-12": {
+            "h_en": "The lab and the cluster in 2026", "h_sv": "Labbet och klustret 2026",
+            "en": ('<ul class="bnews">'
+                   '<li><b>March.</b> Working papers &ldquo;Same Storm, Different Boats&rdquo; on generative AI and age in hiring (Lodefalk, Löthman, Koch and Engberg), with an op-ed in DN, and &ldquo;Who Adopts AI?&rdquo; (Pulito, Pytlikova, Schroeder and Lodefalk).</li>'
+                   '<li><b>June.</b> The fourth conference on AI and white-collar work, at Katrinelund: 27 participants, 12 papers.</li>'
+                   '<li><b>August.</b> The AIEL Monitor launched, with this monthly brief.</li>'
+                   '<li><b>September.</b> DAIOE became an open, citable dataset; the 2025 vintage followed in October. Yifan Lyu joined the lab as a postdoctoral researcher.</li>'
+                   '<li><b>October.</b> &ldquo;Artificial Intelligence for Public Use&rdquo; (Lodefalk, Engberg, Lidskog, Skargren and Tang) published open access in <i>Digital Society</i>.</li>'
+                   '<li><b>In the cluster.</b> Nordström Skans and Sokolow Romin (Uppsala University) find worse outcomes since 2023 for new graduates in fields where AI is especially relevant (Growth Analysis, Rapport 2026:17, September).</li>'
+                   '</ul>'),
+            "sv": ('<ul class="bnews">'
+                   '<li><b>Mars.</b> Arbetsrapporterna &rdquo;Same Storm, Different Boats&rdquo; om generativ AI och ålder vid anställning (Lodefalk, Löthman, Koch och Engberg), med en debattartikel i DN, och &rdquo;Who Adopts AI?&rdquo; (Pulito, Pytlikova, Schroeder och Lodefalk).</li>'
+                   '<li><b>Juni.</b> Den fjärde konferensen om AI och tjänstemannaarbete, på Katrinelund: 27 deltagare, 12 uppsatser.</li>'
+                   '<li><b>Augusti.</b> AIEL Monitor lanserades, med det här månadsbrevet.</li>'
+                   '<li><b>September.</b> DAIOE blev ett öppet, citerbart dataset; 2025 års version kom i oktober. Yifan Lyu började som postdoktor i labbet.</li>'
+                   '<li><b>Oktober.</b> &rdquo;Artificial Intelligence for Public Use&rdquo; (Lodefalk, Engberg, Lidskog, Skargren och Tang) publicerades öppet i <i>Digital Society</i>.</li>'
+                   '<li><b>I klustret.</b> Nordström Skans och Sokolow Romin (Uppsala universitet) finner sämre utfall sedan 2023 för nyutexaminerade inom AI-relevanta utbildningar (Tillväxtanalys, Rapport 2026:17, september).</li>'
+                   '</ul>'),
+        },
         "2026-09": {
             "en": ('<strong>DAIOE is now an open, citable dataset.</strong> The lab&#39;s Dynamic AI '
                    'Occupational Exposure measure (occupation-year AI-exposure scores for 2010–2023 '
@@ -4644,8 +4665,11 @@ def brief(lang="en"):
                    f'<p class="bp"><strong>{L("In the AISCAF cluster.","I AISCAF-klustret.")}</strong> '
                    f'{_ci[_clang]}</p></section>') if _ci else ""
     _news = LABNEWS.get(issue)
-    news_sec = (f'<section class="bsec"><h2 class="bh2">{L("From the lab","Från labbet")}</h2>\n'
-                f'    <p class="bp">{_news["sv" if sv else "en"]}</p></section>') if _news else ""
+    _nh = (L(_news["h_en"], _news["h_sv"]) if _news and "h_en" in _news else L("From the lab","Från labbet"))
+    _nb = _news["sv" if sv else "en"] if _news else ""
+    news_sec = (f'<section class="bsec"><h2 class="bh2">{_nh}</h2>\n'
+                + (f'    {_nb}' if _nb.startswith("<ul") else f'    <p class="bp">{_nb}</p>')
+                + '</section>') if _news else ""
 
     body = f"""<div class="wrap brief"><article class="briefsheet">
   <header class="bhead">
