@@ -37,4 +37,6 @@ months:
   10: {title_en: "the widening gap between talk of AI and demand for AI skills",  title_sv: "det växande gapet mellan AI-prat och efterfrågad AI-kompetens", theme: washing}
   # Own theme from 1 Nov 2026 (ML: the draft did not reveal the theme; it showed the entry-level chart).
   11: {title_en: "Job quality and the work environment",     title_sv: "Jobbkvalitet och arbetsmiljö",              theme: jobquality}
-  12: {title_en: "The year in review, and outlook",          title_sv: "Året i backspegeln",                        theme: exposure}
+  # Built 30 Nov 2026 (ML approved the proposal the same day): its own theme, no longer the
+  # exposure placeholder that repeated July. Numbers from scripts/refresh_year_review.py.
+  12: {title_en: "The year in review, as ChatGPT turns four", title_sv: "Året i backspegeln, när ChatGPT fyller fyra", theme: review}

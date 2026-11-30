@@ -230,6 +230,7 @@ DEMSEC   = load("demand_by_sector.yaml")      # OUR ad series on SCB's industry 
 NORDSZ   = load("nordic_adoption_size.yaml")  # the one depth cut that goes Nordic
 USRPS    = load("us_adoption_rps.yaml")
 POPAI    = load("population_ai.yaml")
+YR       = load("year_review.yaml")         # December brief: the year in review (generated)
 # The occupation-search data lives in assets/daioe_occupations.json and is fetched at runtime
 # (see app.js occSearch), so it is NOT embedded here. It auto-tracks the latest DAIOE year.
 
@@ -2094,7 +2095,7 @@ def jobquality_svg(jq, lang="en"):
 
 # Issues whose content is Swedish only: the standing subtitle promises "international trends",
 # which these issues do not have (fresh-eyes critique, 2 Nov 2026).
-SWEDEN_ONLY_THEMES = {"jobquality"}
+SWEDEN_ONLY_THEMES = {"jobquality", "review"}
 
 
 def jobquality_within_svg(jq, lang="en"):
@@ -2137,6 +2138,67 @@ def jobquality_within_svg(jq, lang="en"):
         p.append(f'<circle cx="{X(n-1):.1f}" cy="{ly:.1f}" r="3.5" fill="{colour}"/>')
         p.append(f'<text class="tick" x="{X(n-1)+7:.1f}" y="{ly+3.5:.1f}" text-anchor="start" '
                  f'fill="{colour}">{lab} {v}</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+def review_svg(yr, lang="en"):
+    """The December brief's chart (30 Nov 2026): six small panels, one per line of the year in
+    review, each on its own scale because the units differ (persons, employed, firms, job
+    advertisements). Population and firm lines are SCB's; the two job-ad panels are ours, on the
+    strict measure only, so the two advertisement series are never drawn on one panel. A
+    part-year point is hollow; a step across a series break is dashed and starred. Every value is
+    read from data/year_review.yaml (scripts/refresh_year_review.py)."""
+    _sv = lang == "sv"
+    def fmt(v, dec):
+        t = f"{v:.{dec}f}"
+        return t.replace(".", ",") if _sv else t
+    pop, firms, ads, off = yr["population"], yr["firms"], yr["ads"], yr["groups"]["office"]
+    years = yr["meta"]["years"]
+    off_s = [r for r in off["series"] if r["year"] in years]
+    panels = [
+        # Short panel titles: the full definitions are in the prose and on the source line.
+        ("Använt generativ AI, 16–74 år" if _sv else "Used generative AI, 16–74",
+         pop["genai_all"]["series"], "pct", 0, "var(--c1)"),
+        ("Använt generativ AI, 16–24 år" if _sv else "Used generative AI, 16–24",
+         pop["genai_young"]["series"], "pct", 0, "var(--c1)"),
+        ("Använt den i arbetet, sysselsatta" if _sv else "Used it at work, employed",
+         pop["genai_work"]["series"], "pct", 0, "var(--c1)"),
+        ("Företag med AI, 10+ anställda" if _sv else "Firms using AI, 10+ staff",
+         firms["series"], "pct", 0, "var(--c1)"),
+        ("Annonser som kräver AI, alla yrken" if _sv else "Ads requiring AI, all jobs",
+         ads["series"], "pct", 2, "var(--c2)"),
+        (("Samma mått, " + off["name_sv"]) if _sv else ("Same, " + off["name_en"]),
+         off_s, "floor_pct", 2, "var(--c2)"),
+    ]
+    # Wide and short on purpose: the print sheet caps a chart at 40 mm high (styles.css), so
+    # the aspect ratio decides how wide it prints. 900 x 204 fills the text width.
+    W, H, cols = 900, 204, 3
+    pw, ph = W / cols, H / 2
+    p = [f'<svg class="rankchart review" viewBox="0 0 {W} {H}" role="img" aria-label="'
+         + ("Sex mått på AI i Sverige, " if _sv else "Six measures of AI in Sweden, ")
+         + f'{years[0]}–{years[-1]}">']
+    for k, (title, series, key, dec, colour) in enumerate(panels):
+        ox, oy = (k % cols) * pw, (k // cols) * ph
+        x0, x1, top, bot = ox + 30, ox + pw - 40, oy + 36, oy + ph - 20
+        X = lambda y: x0 + (years.index(y)) / (len(years) - 1) * (x1 - x0)
+        hi = max(r[key] for r in series) * 1.18
+        Y = lambda v: bot - v / hi * (bot - top)
+        p.append(f'<text x="{ox + 6:.1f}" y="{oy + 14:.1f}" style="font-size:13px;font-weight:600" fill="var(--ink)">{h(title)}</text>')
+        p.append(f'<line class="grid" x1="{x0:.1f}" y1="{bot:.1f}" x2="{x1:.1f}" y2="{bot:.1f}"/>')
+        for y in years:
+            p.append(f'<text class="tick" x="{X(y):.1f}" y="{bot + 15:.1f}" text-anchor="middle" style="font-size:11px">{y}</text>')
+        pts = [(X(r["year"]), Y(r[key]), r) for r in series]
+        for (ax, ay, ra), (bx, by, rb) in zip(pts, pts[1:]):
+            dash = ' stroke-dasharray="4 3"' if rb.get("break") else ""
+            p.append(f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{bx:.1f}" y2="{by:.1f}" stroke="{colour}" '
+                     f'stroke-width="2.4"{dash}/>')
+        for (x, y, r) in pts:
+            fill = "var(--paper, #fff)" if r.get("part") else colour
+            p.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.6" fill="{fill}" stroke="{colour}" stroke-width="1.6"/>')
+            star = "*" if r.get("break") else ""
+            p.append(f'<text class="tick" x="{x:.1f}" y="{y - 8:.1f}" text-anchor="middle" style="font-size:12px;font-weight:600" fill="{colour}">'
+                     f'{fmt(r[key], dec)}%{star}</text>')
     p.append("</svg>")
     return "".join(p)
 
@@ -3854,7 +3916,60 @@ def brief(lang="en"):
                          "AI-ad permanent share. Reword takeaways['jobquality'].")
     _ko = _wc["KanSEAKopplaBort"]
 
+    # ── December: the year in review (30 Nov 2026). Every figure from data/year_review.yaml,
+    # written by scripts/refresh_year_review.py. Each guard protects one sentence: if a new
+    # vintage breaks the pattern, the build stops and the sentence is rewritten.
+    _ym = YR["meta"]; _yp = YR["population"]; _yf = YR["firms"]["series"]; _ya = YR["ads"]["series"]
+    _ga, _gy, _gw = (_yp[k]["series"] for k in ("genai_all", "genai_young", "genai_work"))
+    _go, _gs, _gc = (YR["groups"][k] for k in ("office", "schools", "care"))
+    _os_ = {r["year"]: r for r in _go["series"]}; _ss = {r["year"]: r for r in _gs["series"]}
+    _cs = {r["year"]: r for r in _gc["series"]}
+    _y0, _y1 = _ym["years"][0], _ym["years"][-1]
+    _yprev = _ym["years"][-2]
+    _flat = [_os_[y]["floor_pct"] for y in _os_ if y < _yprev]
+    if not (max(_flat) < _os_[_yprev]["floor_pct"] < _os_[_y1]["floor_pct"]
+            and _os_[_y1]["floor_pct"] >= 2 * _os_[_yprev]["floor_pct"]):
+        raise SystemExit("brief: office professions no longer 'flat, then more than doubled in a year'. "
+                         "Reword takeaways['review'].")
+    if not (_ss[_y1]["floor_pct"] < 0.1 and _cs[_y1]["floor_n"] == 0
+            and _ss[_y1]["broad_pct"] > 3 * _ss[_yprev]["broad_pct"]):
+        raise SystemExit("brief: schools and care no longer 'mention AI more, require it almost never'. "
+                         "Reword takeaways['review'].")
+    if not any(r.get("break") for r in _yf):
+        raise SystemExit("brief: the firm series no longer crosses SCB's SNI 2025 break; drop the asterisk note.")
+    def _p(v, dec=0): return svn(f"{v:.{dec}f}")
+    _cov = _ym["part_coverage_sv"] if sv else _ym["part_coverage_en"]
+    _n_sv = lambda n: f"{n:,}".replace(",", "\u00a0") if sv else f"{n:,}"
+
     takeaways = {
+        "review": L(
+            f"Generative AI became part of everyday life in two years. In {_y0}, {_ga[0]['pct']}% of "
+            f"people in Sweden aged 16 to 74 had used it. In {_y1} the share was {_ga[-1]['pct']}%, and "
+            f"{_gy[-1]['pct']}% among those aged 16 to 24. Use at work rose from {_gw[0]['pct']}% to {_gw[-1]['pct']}% of the employed "
+            f"in a single year. Among firms with ten or more employees, the share using some AI went from "
+            f"{_yf[0]['pct']}% to {_yf[-1]['pct']}%*. Employers changed what they ask for more slowly. The "
+            f"share of job advertisements whose role requires a named AI skill rose from {_p(_ya[0]['pct'], 2)}% "
+            f"to {_p(_ya[-1]['pct'], 2)}%. What is new is where that demand appears. In office professions "
+            f"({_go['gloss_en']}) the same share stayed between {_p(min(_flat), 2)}% and {_p(max(_flat), 2)}% "
+            f"from {min(_os_)} to {_yprev - 1}, then reached {_p(_os_[_yprev]['floor_pct'], 2)}% in {_yprev} and "
+            f"{_p(_os_[_y1]['floor_pct'], 2)}% in {_y1}. In schools and care, more advertisements now name an AI "
+            f"skill somewhere in the text, in schools {_p(_ss[_yprev]['broad_pct'], 2)}% in {_yprev} against "
+            f"{_p(_ss[_y1]['broad_pct'], 2)}% in {_y1}. Yet the role itself almost never requires it: "
+            f"{_ss[_y1]['floor_n']} of {_n_sv(_ss[_y1]['ads'])} school advertisements in {_y1}, and none in care.",
+            f"Generativ AI blev en del av vardagen på två år. År {_y0} hade {_ga[0]['pct']} procent av "
+            f"alla mellan 16 och 74 år i Sverige använt den. År {_y1} var andelen {_ga[-1]['pct']} procent, och "
+            f"{_gy[-1]['pct']} procent bland dem mellan 16 och 24 år. Användningen i arbetet ökade från {_gw[0]['pct']} till "
+            f"{_gw[-1]['pct']} procent av de sysselsatta på ett enda år. Bland företag med tio anställda eller fler "
+            f"steg andelen som använder någon AI från {_yf[0]['pct']} till {_yf[-1]['pct']} procent*. "
+            f"Arbetsgivarnas krav har ändrats långsammare. Andelen jobbannonser där tjänsten kräver en namngiven "
+            f"AI-kompetens steg från {_p(_ya[0]['pct'], 2)} till {_p(_ya[-1]['pct'], 2)} procent. Det nya är var "
+            f"efterfrågan dyker upp. I kontorsyrken ({_go['gloss_sv']}) låg samma andel mellan "
+            f"{_p(min(_flat), 2)} och {_p(max(_flat), 2)} procent {min(_os_)} till {_yprev - 1}, och nådde sedan "
+            f"{_p(_os_[_yprev]['floor_pct'], 2)} procent {_yprev} och {_p(_os_[_y1]['floor_pct'], 2)} procent "
+            f"{_y1}. I skolan och i vård och omsorg nämner fler annonser nu en AI-kompetens någonstans i texten, i skolan "
+            f"{_p(_ss[_yprev]['broad_pct'], 2)} procent {_yprev} mot {_p(_ss[_y1]['broad_pct'], 2)} procent {_y1}. "
+            f"Men tjänsten i sig kräver det nästan aldrig: {_ss[_y1]['floor_n']} av {_n_sv(_ss[_y1]['ads'])} "
+            f"skolannonser {_y1}, och inga i vård och omsorg."),
         "jobquality": L(
             f"The most AI-exposed third of occupations looks like what work-environment research calls "
             f"active jobs: more demanding and more autonomous. In the most exposed occupations, on average "
@@ -4030,6 +4145,11 @@ def brief(lang="en"):
         }[squeeze_reading(ELS['meta'], ELS['series'])],
     }
     srcs = {
+        "review": L(f"SCB, ICT use among the population (LE0108T82, T83) and ICT usage in enterprises (NV0116); "
+                    f"{_ym['ads_source']}, {_y0}–{_y1}, {_y1} covers {_cov}",
+                    f"SCB, Befolkningens it-användning (LE0108T82, T83) och IT-användning i företag (NV0116); "
+                    f"JobTech / Platsbanken jobbannonser (Arbetsförmedlingen), CC0, fryst termlista "
+                    f"{_ym['ads_definition']}, unika annonser, {_y0}–{_y1}, {_y1} avser {_cov}"),
         "jobquality": L(f"SCB, Arbetsmiljöundersökningen {_wcm['wc_year']}, by occupation (SSYK 2-digit) × DAIOE "
                         f"{_wcm['daioe_variant']} {_wcm['daioe_version']}, least- vs most-exposed third (about "
                         f"{round(max(c['n_occ'] for c in WORKCOND['conditions']) / 3)} occupation groups each), "
@@ -4058,6 +4178,11 @@ def brief(lang="en"):
     # Where a chart needs one sentence of reading instruction, it goes on the source line
     # rather than into the argument, which is a one-page budget.
     srcnotes = {
+        "review": L(
+            " * From 2026 SCB codes firms by new industry codes (SNI 2025); firms with ten or more "
+            "employees remain comparable. Hollow points are part years.",
+            " * Från 2026 kodar SCB företagen med nya branschkoder (SNI 2025); företag med tio anställda "
+            "eller fler går fortfarande att jämföra. Ofyllda punkter avser del av år."),
         "adoption": L(
             " * No 2021 figure is published for these rows.",
             " * Inget värde för 2021 publiceras för dessa rader."),
@@ -4101,6 +4226,13 @@ def brief(lang="en"):
     b_ceiling = b_sum / nonad * 100
 
     setups = {
+        "review": L(
+            "How far did AI get in Sweden in 2026? We look back over three years at five lines from the "
+            "Monitor, from people and firms to what employers ask for in job advertisements. We also show one "
+            "new pattern in which occupations ask for AI.",
+            "Hur långt kom AI i Sverige under 2026? Vi blickar tillbaka över tre år med fem linjer från "
+            "monitorn, från människor och företag till vad arbetsgivarna efterfrågar i jobbannonserna. Vi visar "
+            "också ett nytt mönster i vilka yrken som efterfrågar AI."),
         "jobquality": L(
             "Most of the debate on AI and work is about the number of jobs, less about what the jobs "
             "are like. We look at what the jobs are like, both as employees describe them and as "
@@ -4219,6 +4351,10 @@ def brief(lang="en"):
     # Keyed by theme, like setups, takeaways and limits, so the twelve-month calendar cannot
     # drift from them; a theme without an entry falls back to the old generic labels.
     heads = {
+        "review": (L("How far did AI get in 2026?", "Hur långt kom AI under 2026?"),
+                   L("Use is common, demand is spreading", "Användningen är vanlig, efterfrågan sprids"),
+                   L("Different measures, and what to watch in 2027",
+                     "Olika mått, och vad vi följer 2027")),
         "jobquality": (L("Are AI-exposed jobs good jobs?", "Är AI-exponerade jobb bra jobb?"),
                        L("More demanding, more say, ordinary terms",
                          "Mer krävande, mer inflytande, vanliga villkor"),
@@ -4253,6 +4389,20 @@ def brief(lang="en"):
                                            L("What the data show", "Vad data visar"),
                                            L("What it does not show", "Vad det inte visar")))
     limits = {
+        "review": L(
+            f"The lines come from different sources and measure different things. A person who has tried a "
+            f"chatbot, a firm that uses one AI tool and an advertisement that requires a skill are three "
+            f"different things. The "
+            f"occupation groups rest on small numbers ({_os_[_y1]['floor_n']} office advertisements in {_y1}), "
+            f"and advertising fell after 2022 as interest rates rose, so the shares describe the "
+            f"advertisements and do not show whether AI created or replaced jobs. In 2027 we will follow "
+            f"whether office demand keeps rising, and whether schools move from mentioning AI to requiring it.",
+            f"Linjerna kommer från olika källor och mäter olika saker. En person som har provat en chattbot, "
+            f"ett företag som använder ett AI-verktyg och en annons som kräver en kompetens är tre olika saker. "
+            f"Yrkesgrupperna vilar på små tal ({_os_[_y1]['floor_n']} kontorsannonser {_y1}), och annonseringen "
+            f"minskade efter 2022 när räntorna steg, så andelarna beskriver annonserna och visar inte "
+            f"om AI skapat eller ersatt jobb. Under 2027 följer vi om efterfrågan i kontorsyrkena fortsätter "
+            f"att öka och om skolan går från att nämna AI till att kräva det."),
         "jobquality": L(
             "Both comparisons are descriptive. The exposed occupations are also more qualified, so much "
             "of the gap in working conditions reflects the kind of work rather than AI, and the 2024 "
@@ -4400,6 +4550,8 @@ def brief(lang="en"):
             + barplot(rows_s, 0, _secmax, 0, "adoption", ".0f", what="industries",
                       cmp_key="prev", series_label=str(SWESEC["meta"]["year"]),
                       cmp_label=str(SWESEC["meta"]["prev_year"]), lang="sv" if sv else "en"))
+    elif theme == "review":
+        th_chart = review_svg(YR, lang="sv" if sv else "en")
     elif theme == "jobquality":
         # Two charts, people first, then the terms in the advertisements (ML, 1 Nov 2026: the
         # November draft carried the entry-level chart under a job-quality title).
