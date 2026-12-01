@@ -43,7 +43,7 @@ MAX_AGE_DAYS = 4
 
 import sys  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from monitor_root import DEF_FP, DEF_VERSION  # noqa: E402  (constants only; no checkout needed)
+from monitor_root import CERTIFIED_IDENTICAL, DEF_FP, DEF_VERSION  # noqa: E402  (constants only; no checkout needed)
 
 
 def main():
@@ -69,7 +69,7 @@ def main():
     if not fp:
         raise SystemExit("refresh_livewindow: livewindow.json names no definition; re-emit it "
                          "with a current jobstream_ingest.py --emit-livewindow.")
-    if fp != DEF_FP:
+    if fp != DEF_FP and fp not in CERTIFIED_IDENTICAL:
         raise SystemExit(
             f"refresh_livewindow: the window is scored on {fp}, the site publishes {DEF_VERSION} "
             f"({DEF_FP}). Re-seed the live store on {DEF_VERSION} "
@@ -96,7 +96,10 @@ def main():
         "# Do not hand-edit: the next scheduled run overwrites it. The stable prose that",
         "# frames these numbers lives in monitor.yaml under livewindow.note.",
         f"definition: {DEF_VERSION}",
-        f"definition_fp: {fp}",
+        f"definition_fp: {DEF_FP}",
+        # The stamp the rows carry; differs from definition_fp only for a certified-identical
+        # later freeze (monitor_root.CERTIFIED_IDENTICAL).
+        f"scored_fp: {fp}",
         f"asof: \"{d['asof']}\"",
         f"asof_iso: {asof.isoformat()}",
         f"window_days: {d['window_days']}",

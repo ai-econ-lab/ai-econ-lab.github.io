@@ -81,6 +81,15 @@ DEF_VERSION = "v1.7"
 DEF_FP = "3b8c171efd1aec68"
 DEF_LABEL = f"frozen {DEF_VERSION} term list"
 
+# Later freezes certified to score every published measure identically to DEF_VERSION, so a
+# live window stamped with one of them IS the published definition's window. Only a freeze
+# record can put a stamp here, and the record must say "identical", not "close".
+#   834d746b92d55fb0 (v1.8, 27 Nov 2026): versions/v1_8_freeze_2026-11-27.json in ai-monitor,
+#   validation.archive: 0 changed measures in 13.3 million advertisements, and "v1.7 outputs
+#   stand as the v1.8 series". The live store was reseeded on v1.8 the same day, and without
+#   this line refresh_livewindow.py refused every window from 27 Nov to 1 Dec 2026.
+CERTIFIED_IDENTICAL = {"834d746b92d55fb0": "v1.8"}
+
 
 def bulk_dir() -> str:
     """The derived-series directory matching DEF_VERSION, e.g. 'bulk_v14'.
