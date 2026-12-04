@@ -63,11 +63,23 @@ MONTHS_SV = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "aug
 # left ICT and research? Codes listed explicitly so a group cannot change silently between
 # builds; the labels the employment service uses are written into the yaml for checking.
 GROUPS = {
+    # Rule-based since 4 Dec 2026 (ML): SCB's own groups, not a hand-picked list. SSYK 24 (fördjupad
+    # högskolekompetens inom ekonomi och förvaltning), 261 (jurister), 331 (banktjänstemän och
+    # redovisningsekonomer), 334 (sekreterare) and 41 (kontorsassistenter och sekreterare). Out of
+    # 33 by the kind of work, not the result: 332 sales and purchasing, 333 brokers and agents,
+    # 335 inspectors and tax/social-insurance officers, 336 police. The hand-picked ten of 30 Nov
+    # (2411 2412 2421 2422 2423 2431 2614 2615 3359 4119) showed a full catch-up the rule-based
+    # group does not; see ai-monitor notes/brief-2026-12-draft_for-review.md.
     "office": {
         "name_en": "office professions", "name_sv": "kontorsyrken",
-        "gloss_en": "marketing, HR, law and case handling",
-        "gloss_sv": "marknadsföring, HR, juridik och handläggning",
-        "codes": ["2431", "2421", "2614", "2615", "2422", "2423", "3359", "4119", "2411", "2412"]},
+        "gloss_en": "finance, HR, marketing, communications and law, plus secretaries and office assistants",
+        "gloss_sv": "ekonomi, HR, marknadsföring, kommunikation och juridik samt sekreterare och kontorsassistenter",
+        "rule_en": "SSYK 24, 261, 331, 334 and 41",
+        "rule_sv": "SSYK 24, 261, 331, 334 och 41",
+        "codes": ["2411", "2412", "2413", "2414", "2415", "2419", "2421", "2422", "2423", "2431",
+                  "2432", "2611", "2612", "2613", "2614", "2615", "2619", "3311", "3312", "3313",
+                  "3314", "3341", "3342", "3343", "4111", "4112", "4113", "4114", "4115", "4116",
+                  "4117", "4119"]},
 }
 
 

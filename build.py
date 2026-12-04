@@ -2151,7 +2151,7 @@ def review_svg(yr, lang="en"):
        people and 0.6% of job ads look like the same slope.
     2. One hero chart: the share of job ads whose role asks for a named AI skill (strict floor,
        distinct ads), office professions against all occupations, 2020 to 2026, ON ONE AXIS, so
-       the reader sees office jobs catch up with the average. Both lines come from the same
+       the reader sees office jobs close the gap with the average. Both lines come from the same
        file and columns (refresh_year_review.py), so they are like for like.
 
     A part-year point is hollow. Every value is read from data/year_review.yaml."""
@@ -3946,10 +3946,14 @@ def brief(lang="en"):
     _os_ = {r["year"]: r for r in _go["series"]}
     _y0, _y1 = _ym["years"][0], _ym["years"][-1]
     _yprev = _ym["years"][-2]
-    _flat = [_os_[y]["floor_pct"] for y in _os_ if y < _yprev]
-    if not (max(_flat) < _os_[_yprev]["floor_pct"] < _os_[_y1]["floor_pct"]
-            and _os_[_y1]["floor_pct"] >= 2 * _os_[_yprev]["floor_pct"]):
-        raise SystemExit("brief: office professions no longer 'flat, then more than doubled in a year'. "
+    # Office group rule-based since 4 Dec 2026 (refresh_year_review.py). Its story: clearly below
+    # all jobs up to the year before last, then more than doubled, now almost level.
+    _base = _yprev - 1
+    _flat = [_os_[y]["floor_pct"] for y in _os_ if y <= _base]
+    _oy0 = min(_os_)
+    if not (_os_[_base]["floor_pct"] < _os_[_yprev]["floor_pct"] < _os_[_y1]["floor_pct"]
+            and _os_[_y1]["floor_pct"] >= 2 * _os_[_base]["floor_pct"]):
+        raise SystemExit("brief: office professions no longer 'more than doubled since the base year'. "
                          "Reword takeaways['review'].")
     if not any(r.get("break") for r in _yf):
         raise SystemExit("brief: the firm series no longer crosses SCB's SNI 2025 break; drop the asterisk note.")
@@ -3958,13 +3962,13 @@ def brief(lang="en"):
     # The December headline and lede (30 Nov 2026 rebuild). Each phrase below is derived from
     # the data and guarded, so a new vintage that breaks a phrase stops the build.
     _aj = {r["year"]: r for r in YR["ads"]["all_occupations"]}
-    _pre = [y for y in _os_ if y < _yprev]
-    if not all(_os_[y]["floor_pct"] < 0.55 * _aj[y]["floor_pct"] for y in _pre):
-        raise SystemExit("brief: office jobs no longer asked for AI 'less than half as often as the "
-                         "average job' before the rise. Reword the December lede.")
-    if not abs(_os_[_y1]["floor_pct"] - _aj[_y1]["floor_pct"]) <= 0.05 and \
-            not _os_[_y1]["floor_pct"] > _aj[_y1]["floor_pct"]:
-        raise SystemExit("brief: office jobs have not 'caught up' with all jobs. Reword the lede.")
+    _pre = [y for y in _os_ if y <= _base]
+    if not all(_os_[y]["floor_pct"] < 0.6 * _aj[y]["floor_pct"] for y in _pre):
+        raise SystemExit("brief: office jobs no longer 'clearly below' all jobs before the rise. "
+                         "Reword the December lede.")
+    if not 0 < _aj[_y1]["floor_pct"] - _os_[_y1]["floor_pct"] <= 0.05:
+        raise SystemExit("brief: office jobs are no longer 'almost level' with all jobs (level or "
+                         "above, or too far below). Reword the lede, takeaway and heading.")
     if not 45 <= _ga[-1]["pct"] < 60:
         raise SystemExit("brief: genAI use is no longer about half; reword 'Half of Sweden' headline.")
     _tens = {3: ("three", "tre"), 4: ("four", "fyra"), 5: ("five", "fem"), 6: ("six", "sex")}
@@ -3998,16 +4002,17 @@ def brief(lang="en"):
 
     takeaways = {
         "review": L(
-            f"In {_go['name_en']}, the share of advertisements whose role asks for a named AI skill stayed "
-            f"between {_p(min(_flat), 2)}% and {_p(max(_flat), 2)}% until {_yprev - 1}, less than half the "
-            f"level for all jobs. It then more than doubled in a year, to {_p(_os_[_y1]['floor_pct'], 2)}% "
-            f"in {_y1}, level with all jobs at {_p(_aj[_y1]['floor_pct'], 2)}%.",
+            f"In {_go['name_en']}, the share of advertisements whose role asks for a named AI skill was "
+            f"between {_p(min(_flat), 2)}% and {_p(max(_flat), 2)}% in {_oy0}–{_base}, clearly below the "
+            f"level for all jobs. Since {_base} it has more than doubled, from "
+            f"{_p(_os_[_base]['floor_pct'], 2)}% to {_p(_os_[_y1]['floor_pct'], 2)}%, almost level with all "
+            f"jobs at {_p(_aj[_y1]['floor_pct'], 2)}%.",
             # Swedish wording by Lydia Löthman, 4 Dec 2026.
             f"Inom kontorsyrkena låg andelen jobbannonser med explicita krav på AI-kompetens mellan "
-            f"{_p(min(_flat), 2)} och {_p(max(_flat), 2)} procent fram till {_yprev - 1}, mindre än hälften "
-            f"av nivån för samtliga yrken. Mellan {_yprev} och {_y1} mer än fördubblades andelen, från "
-            f"{_p(_os_[_yprev]['floor_pct'], 2)} till {_p(_os_[_y1]['floor_pct'], 2)} procent, och ligger nu "
-            f"i nivå med genomsnittet för samtliga yrken på {_p(_aj[_y1]['floor_pct'], 2)} procent."),
+            f"{_p(min(_flat), 2)} och {_p(max(_flat), 2)} procent {_oy0}–{_base}, klart under nivån för "
+            f"samtliga yrken. Sedan {_base} har andelen mer än fördubblats, från "
+            f"{_p(_os_[_base]['floor_pct'], 2)} till {_p(_os_[_y1]['floor_pct'], 2)} procent, och ligger nu "
+            f"nästan i nivå med genomsnittet för samtliga yrken på {_p(_aj[_y1]['floor_pct'], 2)} procent."),
         "jobquality": L(
             f"The most AI-exposed third of occupations looks like what work-environment research calls "
             f"active jobs: more demanding and more autonomous. In the most exposed occupations, on average "
@@ -4218,11 +4223,11 @@ def brief(lang="en"):
     srcnotes = {
         "review": L(
             " * From 2026 SCB codes firms by new industry codes (SNI 2025); firms with ten or more "
-            "employees remain comparable. Hollow points are part years (January to September). Office professions are SSYK "
-            + ", ".join(sorted(YR["groups"]["office"]["codes"])) + ".",
+            "employees remain comparable. Hollow points are part years (January to September). Office professions are "
+            + YR["groups"]["office"]["rule_en"] + ".",
             " * Från 2026 kodar SCB företagen med nya branschkoder (SNI 2025); företag med tio anställda "
-            "eller fler går fortfarande att jämföra. Ofyllda punkter avser del av år (januari–september). Kontorsyrkena är SSYK "
-            + ", ".join(sorted(YR["groups"]["office"]["codes"])) + "."),
+            "eller fler går fortfarande att jämföra. Ofyllda punkter avser del av år (januari–september). Kontorsyrkena är "
+            + YR["groups"]["office"]["rule_sv"] + "."),
         "adoption": L(
             " * No 2021 figure is published for these rows.",
             " * Inget värde för 2021 publiceras för dessa rader."),
@@ -4271,18 +4276,18 @@ def brief(lang="en"):
             f"employees use it at work. Employers ask for AI skills more and more often: up to "
             f"{_p(_ceil_now, 1)}% of job ads in January–{_sm_mo_en} {_y1}, {_ceil_rise}% more than in the "
             f"same months of {_yprev}. On the strictest measure the share has grown tenfold in ten years. AI "
-            f"is a specific skill, not a general one like teamwork, so its share will never be as large. Until "
-            f"{_yprev - 1}, jobs in {_go['gloss_en']} asked for AI less than half as often as the average "
-            f"job. This year they caught up.",
+            f"is a specific skill, not a general one like teamwork, so its share will never be as large. In office "
+            f"jobs such as finance, HR, marketing and law, the share was clearly below average until {_base}. "
+            f"It has since more than doubled and is now almost level.",
             # Swedish wording by Lydia Löthman, 4 Dec 2026.
             f"Mer än hälften av svenskarna mellan 16 och 74 år har nu provat generativ AI och {_w_sv} av "
             f"tio sysselsatta använder teknologin i arbetet. Arbetsgivarna efterfrågar också AI-kompetens "
             f"allt oftare: upp till {_p(_ceil_now, 1)} procent av jobbannonserna under januari–{_sm_mo_sv} "
             f"{_y1}, {_ceil_rise} procent fler än samma månader {_yprev}. Med det striktaste måttet har "
             f"andelen tiodubblats på tio år. AI är en specifik kompetens, inte en allmän som "
-            f"samarbetsförmåga, så andelen blir aldrig lika stor. Fram till {_yprev - 1} var andelen "
-            f"annonser med krav på AI-kompetens inom {_go['gloss_sv']} mindre än hälften så stor som på "
-            f"arbetsmarknaden i stort. I år har skillnaden utjämnats."),
+            f"samarbetsförmåga, så andelen blir aldrig lika stor. Inom kontorsyrken som ekonomi, HR, "
+            f"marknadsföring och juridik låg andelen klart under genomsnittet fram till {_base}. Sedan dess "
+            f"har den mer än fördubblats och ligger nu nästan i nivå."),
         "jobquality": L(
             "Most of the debate on AI and work is about the number of jobs, less about what the jobs "
             "are like. We look at what the jobs are like, both as employees describe them and as "
@@ -4402,7 +4407,7 @@ def brief(lang="en"):
     # drift from them; a theme without an entry falls back to the old generic labels.
     heads = {
         "review": (L("The year in four numbers", "Året i fyra siffror"),
-                   L("The office caught up", "Kontorsyrken kom ikapp"),
+                   L("The office is closing the gap", "Kontorsyrkena knappar in"),
                    L("What to watch in 2027", "Det här följer vi 2027")),
         "jobquality": (L("Are AI-exposed jobs good jobs?", "Är AI-exponerade jobb bra jobb?"),
                        L("More demanding, more say, ordinary terms",

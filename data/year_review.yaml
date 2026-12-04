@@ -135,77 +135,122 @@ groups:
   office:
     name_en: office professions
     name_sv: kontorsyrken
-    gloss_en: marketing, HR, law and case handling
-    gloss_sv: marknadsföring, HR, juridik och handläggning
+    gloss_en: finance, HR, marketing, communications and law, plus secretaries and office assistants
+    gloss_sv: ekonomi, HR, marknadsföring, kommunikation och juridik samt sekreterare och kontorsassistenter
+    rule_en: SSYK 24, 261, 331, 334 and 41
+    rule_sv: SSYK 24, 261, 331, 334 och 41
     codes:
-    - '2431'
-    - '2421'
-    - '2614'
-    - '2615'
-    - '2422'
-    - '2423'
-    - '3359'
-    - '4119'
     - '2411'
     - '2412'
+    - '2413'
+    - '2414'
+    - '2415'
+    - '2419'
+    - '2421'
+    - '2422'
+    - '2423'
+    - '2431'
+    - '2432'
+    - '2611'
+    - '2612'
+    - '2613'
+    - '2614'
+    - '2615'
+    - '2619'
+    - '3311'
+    - '3312'
+    - '3313'
+    - '3314'
+    - '3341'
+    - '3342'
+    - '3343'
+    - '4111'
+    - '4112'
+    - '4113'
+    - '4114'
+    - '4115'
+    - '4116'
+    - '4117'
+    - '4119'
     labels:
+    - Advokater
     - Affärs- och företagsjurister
+    - Backofficepersonal m.fl.
+    - Banktjänstemän
+    - Chefssekreterare och VD-assistenter m.fl.
     - Controller
+    - Domare
+    - Domstols- och juristsekreterare m.fl.
+    - Ekonomiassistenter m.fl.
+    - Finansanalytiker och investeringsrådgivare m.fl.
     - Förvaltnings- och organisationsjurister
+    - Gruppledare för kontorspersonal
+    - Informatörer; kommunikatörer och PR-specialister
+    - Inköps- och orderassistenter
     - Lednings- och organisationsutvecklare
+    - Löne- och personaladministratörer
+    - Marknads- och försäljningsassistenter
     - Marknadsanalytiker och marknadsförare m.fl.
+    - Medicinska sekreterare; vårdadministratörer m.fl.
+    - Mäklare inom finans
+    - Nationalekonomer och makroanalytiker m.fl.
     - Personal- och HR-specialister
     - Planerare och utredare m.fl.
+    - Redovisningsekonomer
     - Revisorer m.fl.
-    - Övriga handläggare
+    - Skadereglerare och värderare
+    - Skolassistenter m.fl.
+    - Traders och fondförvaltare
+    - Övriga ekonomer
+    - Övriga jurister
     - Övriga kontorsassistenter och sekreterare
     series:
     - year: 2020
-      ads: 22162
-      floor_n: 39
-      broad_n: 98
-      floor_pct: 0.18
-      broad_pct: 0.44
+      ads: 38058
+      floor_n: 71
+      broad_n: 170
+      floor_pct: 0.19
+      broad_pct: 0.45
       part: false
     - year: 2021
-      ads: 33776
-      floor_n: 39
-      broad_n: 161
+      ads: 55922
+      floor_n: 69
+      broad_n: 268
       floor_pct: 0.12
       broad_pct: 0.48
       part: false
     - year: 2022
-      ads: 41945
-      floor_n: 57
-      broad_n: 176
-      floor_pct: 0.14
-      broad_pct: 0.42
+      ads: 71546
+      floor_n: 110
+      broad_n: 354
+      floor_pct: 0.15
+      broad_pct: 0.49
       part: false
     - year: 2023
-      ads: 31422
-      floor_n: 52
-      broad_n: 138
-      floor_pct: 0.17
-      broad_pct: 0.44
+      ads: 54263
+      floor_n: 102
+      broad_n: 296
+      floor_pct: 0.19
+      broad_pct: 0.55
       part: false
     - year: 2024
-      ads: 26016
-      floor_n: 46
-      broad_n: 155
-      floor_pct: 0.18
-      broad_pct: 0.6
+      ads: 43222
+      floor_n: 101
+      broad_n: 285
+      floor_pct: 0.23
+      broad_pct: 0.66
       part: false
     - year: 2025
-      ads: 26255
-      floor_n: 73
-      broad_n: 210
-      floor_pct: 0.28
-      broad_pct: 0.8
+      ads: 41287
+      floor_n: 131
+      broad_n: 341
+      floor_pct: 0.32
+      broad_pct: 0.83
       part: false
     - year: 2026
-      ads: 20640
-      floor_n: 126
-      broad_n: 318
-      floor_pct: 0.61
-      broad_pct: 1.54
+      ads: 30939
+      floor_n: 180
+      broad_n: 447
+      floor_pct: 0.58
+      broad_pct: 1.44
       part: true
