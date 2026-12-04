@@ -4001,18 +4001,13 @@ def brief(lang="en"):
             f"In {_go['name_en']}, the share of advertisements whose role asks for a named AI skill stayed "
             f"between {_p(min(_flat), 2)}% and {_p(max(_flat), 2)}% until {_yprev - 1}, less than half the "
             f"level for all jobs. It then more than doubled in a year, to {_p(_os_[_y1]['floor_pct'], 2)}% "
-            f"in {_y1}, level with all jobs at {_p(_aj[_y1]['floor_pct'], 2)}%. People and firms moved far "
-            f"faster: use of generative AI nearly doubled in two years, and the share of firms using AI "
-            f"went from {_yf[0]['pct']}% to {_yf[-1]['pct']}%*.",
+            f"in {_y1}, level with all jobs at {_p(_aj[_y1]['floor_pct'], 2)}%.",
             # Swedish wording by Lydia Löthman, 4 Dec 2026.
             f"Inom kontorsyrkena låg andelen jobbannonser med explicita krav på AI-kompetens mellan "
             f"{_p(min(_flat), 2)} och {_p(max(_flat), 2)} procent fram till {_yprev - 1}, mindre än hälften "
             f"av nivån för samtliga yrken. Mellan {_yprev} och {_y1} mer än fördubblades andelen, från "
             f"{_p(_os_[_yprev]['floor_pct'], 2)} till {_p(_os_[_y1]['floor_pct'], 2)} procent, och ligger nu "
-            f"i nivå med genomsnittet för samtliga yrken på {_p(_aj[_y1]['floor_pct'], 2)} procent. "
-            f"Samtidigt har AI-användningen blivit alltmer utbredd bland både individer och företag. "
-            f"Andelen av befolkningen som har provat generativ AI har nästan fördubblats på två år, liksom "
-            f"andelen företag som använder AI."),
+            f"i nivå med genomsnittet för samtliga yrken på {_p(_aj[_y1]['floor_pct'], 2)} procent."),
         "jobquality": L(
             f"The most AI-exposed third of occupations looks like what work-environment research calls "
             f"active jobs: more demanding and more autonomous. In the most exposed occupations, on average "
@@ -4273,24 +4268,21 @@ def brief(lang="en"):
     setups = {
         "review": L(
             f"More than half of Swedes aged 16 to 74 have now tried generative AI, and {_w_en} in ten "
-            f"employees use it at work. Employers ask for AI skills more and more often. From January to "
-            f"{_sm_mo_en} {_y1}, up to {_p(_ceil_now, 1)}% of job ads asked for an AI skill, {_ceil_rise}% more "
-            f"than in the same months of {_yprev}. On the strictest measure, where the role itself requires a "
-            f"named AI skill, the share has grown tenfold in ten years. AI is a specific skill, not a general "
-            f"one like teamwork, so its share of ads will never be as large. The surprise of {_y1} is the office. Until "
+            f"employees use it at work. Employers ask for AI skills more and more often: up to "
+            f"{_p(_ceil_now, 1)}% of job ads in January–{_sm_mo_en} {_y1}, {_ceil_rise}% more than in the "
+            f"same months of {_yprev}. On the strictest measure the share has grown tenfold in ten years. AI "
+            f"is a specific skill, not a general one like teamwork, so its share will never be as large. Until "
             f"{_yprev - 1}, jobs in {_go['gloss_en']} asked for AI less than half as often as the average "
             f"job. This year they caught up.",
             # Swedish wording by Lydia Löthman, 4 Dec 2026.
             f"Mer än hälften av svenskarna mellan 16 och 74 år har nu provat generativ AI och {_w_sv} av "
             f"tio sysselsatta använder teknologin i arbetet. Arbetsgivarna efterfrågar också AI-kompetens "
-            f"allt oftare. Från januari till {_sm_mo_sv} {_y1} efterfrågade upp till {_p(_ceil_now, 1)} procent "
-            f"av jobbannonserna en AI-kompetens, {_ceil_rise} procent fler än samma månader {_yprev}. Med det "
-            f"striktaste måttet, där tjänsten själv kräver en namngiven AI-kompetens, har andelen tiodubblats "
-            f"på tio år. AI är en specifik kompetens och inte en allmän som samarbetsförmåga, så andelen "
-            f"kan inte väntas bli lika stor. Utvecklingen är särskilt intressant inom de "
-            f"traditionella kontorsyrkena. Fram till {_yprev - 1} var andelen jobbannonser med krav på "
-            f"AI-kompetens inom {_go['gloss_sv']} mindre än hälften så stor som på arbetsmarknaden i stort. "
-            f"I år har skillnaden däremot utjämnats."),
+            f"allt oftare: upp till {_p(_ceil_now, 1)} procent av jobbannonserna under januari–{_sm_mo_sv} "
+            f"{_y1}, {_ceil_rise} procent fler än samma månader {_yprev}. Med det striktaste måttet har "
+            f"andelen tiodubblats på tio år. AI är en specifik kompetens, inte en allmän som "
+            f"samarbetsförmåga, så andelen blir aldrig lika stor. Fram till {_yprev - 1} var andelen "
+            f"annonser med krav på AI-kompetens inom {_go['gloss_sv']} mindre än hälften så stor som på "
+            f"arbetsmarknaden i stort. I år har skillnaden utjämnats."),
         "jobquality": L(
             "Most of the debate on AI and work is about the number of jobs, less about what the jobs "
             "are like. We look at what the jobs are like, both as employees describe them and as "
@@ -4447,17 +4439,15 @@ def brief(lang="en"):
                                            L("What it does not show", "Vad det inte visar")))
     limits = {
         "review": L(
-            f"The four numbers measure use, the chart what employers require. The office group is small "
+            f"The office group is small "
             f"({_os_[_y1]['floor_n']} advertisements requiring AI in {_y1}), and the shares do not show "
             f"whether AI created or replaced jobs. In 2027 we will follow whether office demand keeps "
             f"rising and spreads to more occupations.",
             # Swedish wording by Lydia Löthman, 4 Dec 2026.
-            f"Medan de fyra siffrorna visar hur utbredd AI-användningen har blivit bland individer och "
-            f"företag visar diagrammet hur efterfrågan på AI-kompetens vid rekrytering har utvecklats. "
-            f"Ökningen inom kontorsyrkena bör dock tolkas med viss försiktighet eftersom antalet annonser "
-            f"med explicita krav på AI-kompetens fortfarande är relativt litet ({_os_[_y1]['floor_n']} under "
-            f"januari till september {_y1}). Under 2027 följer vi om sådana kompetenskrav blir allt "
-            f"vanligare inom kontorsyrkena och om vi ser en liknande utveckling inom andra yrkesgrupper."),
+            f"Ökningen inom kontorsyrkena vilar på få annonser ({_os_[_y1]['floor_n']} under "
+            f"januari–september {_y1}) och bör tolkas med försiktighet. Under 2027 följer vi om sådana "
+            f"kompetenskrav blir allt vanligare inom kontorsyrkena och om vi ser en liknande utveckling "
+            f"inom andra yrkesgrupper."),
         "jobquality": L(
             "Both comparisons are descriptive. The exposed occupations are also more qualified, so much "
             "of the gap in working conditions reflects the kind of work rather than AI, and the 2024 "
@@ -4642,23 +4632,21 @@ def brief(lang="en"):
         # (ML, 30 Nov 2026: "give a sense of our activities in the lab and cluster"). Cluster
         # items carry full credit (cluster.yaml rule 1).
         "2026-12": {
-            "h_en": "The lab and the cluster in 2026: some examples", "h_sv": "Labbet och klustret 2026: några exempel",  # ML 4 Dec: a selection, not the whole year
+            # ML 4 Dec 2026: a selection ("some examples"), with links to every paper and report;
+            # June (conference) and August (Monitor launch) cut to keep the issue on one page.
+            "h_en": "The lab and the cluster in 2026: some examples", "h_sv": "Labbet och klustret 2026: några exempel",
             "en": ('<ul class="bnews">'
-                   '<li><b>March.</b> Working papers &ldquo;Same Storm, Different Boats&rdquo; on generative AI and age in hiring (Lodefalk, Löthman, Koch and Engberg), with an op-ed in DN, and &ldquo;Who Adopts AI?&rdquo; (Pulito, Pytlikova, Schroeder and Lodefalk).</li>'
-                   '<li><b>June.</b> The fourth conference on AI and white-collar work, at Katrinelund: 27 participants, 12 papers.</li>'
-                   '<li><b>August.</b> The AIEL Monitor launched, with this monthly brief.</li>'
-                   '<li><b>September.</b> DAIOE became an open, citable dataset; the 2025 vintage followed in October. Yifan Lyu joined the lab as a postdoctoral researcher.</li>'
-                   '<li><b>October.</b> &ldquo;Artificial Intelligence for Public Use&rdquo; (Lodefalk, Engberg, Lidskog, Skargren and Tang) published open access in <i>Digital Society</i>.</li>'
-                   # ML 4 Dec 2026: follow the authors' own summary (Rapport 2026:17, Sammanfattning; WP abstract 29 Sep), not only the graduate result.
-                   '<li><b>In the cluster.</b> Nordström Skans and Sokolow Romin (Uppsala University) find no broad AI-driven structural change yet. The most AI-exposed firms have had faster productivity growth since 2023, and workers with AI-exposed education slightly better earnings growth, while new graduates from such programmes have fared worse (Growth Analysis, Rapport 2026:17, September).</li>'
+                   '<li><b>March.</b> Working papers <a href="https://www.oru.se/globalassets/oru-sv/institutioner/hh/workingpapers/workingpapers2026/wp-2-2026.pdf">&ldquo;Same Storm, Different Boats&rdquo;</a> on generative AI and age in hiring (Lodefalk, Löthman, Koch and Engberg), with an <a href="https://www.dn.se/debatt/ja-ai-hotar-ungas-jobb-men-inte-som-vi-trott/">op-ed in DN</a>, and <a href="https://docs.iza.org/dp18515.pdf">&ldquo;Who Adopts AI?&rdquo;</a> (Pulito, Pytlikova, Schroeder and Lodefalk).</li>'
+                   '<li><b>September.</b> <a href="https://doi.org/10.5281/zenodo.21873967">DAIOE</a> became an open, citable dataset; the 2025 vintage followed in October. Yifan Lyu joined the lab as a postdoctoral researcher.</li>'
+                   '<li><b>October.</b> <a href="https://doi.org/10.1007/s44206-026-00285-z">&ldquo;Artificial Intelligence for Public Use&rdquo;</a> (Lodefalk, Engberg, Lidskog, Skargren and Tang) published open access in <i>Digital Society</i>.</li>'
+                   # ML 4 Dec 2026: follow the authors' own summary (Rapport 2026:17, Sammanfattning; WP abstract 29 Sep).
+                   '<li><b>In the cluster.</b> Nordström Skans and Sokolow Romin (Uppsala University) see no broad AI-driven structural change yet. The most AI-exposed firms have raised productivity faster since 2023, while new graduates from AI-exposed programmes have fared worse (Growth Analysis, <a href="https://www.tillvaxtanalys.se/publikationer/rapport/rapportserien/strukturomvandligenochai.129145.html">Rapport 2026:17</a>).</li>'
                    '</ul>'),
             "sv": ('<ul class="bnews">'
-                   '<li><b>Mars.</b> Arbetsrapporterna &rdquo;Same Storm, Different Boats&rdquo; om generativ AI och ålder vid anställning (Lodefalk, Löthman, Koch och Engberg), med en debattartikel i DN, och &rdquo;Who Adopts AI?&rdquo; (Pulito, Pytlikova, Schroeder och Lodefalk).</li>'
-                   '<li><b>Juni.</b> Den fjärde konferensen om AI och tjänstemannaarbete, på Katrinelund: 27 deltagare, 12 uppsatser.</li>'
-                   '<li><b>Augusti.</b> AIEL Monitor lanserades, med det här månadsbrevet.</li>'
-                   '<li><b>September.</b> DAIOE blev ett öppet, citerbart dataset; 2025 års version kom i oktober. Yifan Lyu började som postdoktor i labbet.</li>'
-                   '<li><b>Oktober.</b> &rdquo;Artificial Intelligence for Public Use&rdquo; (Lodefalk, Engberg, Lidskog, Skargren och Tang) publicerades öppet i <i>Digital Society</i>.</li>'
-                   '<li><b>I klustret.</b> Nordström Skans och Sokolow Romin (Uppsala universitet) ser ännu ingen bred AI-driven strukturomvandling. De mest AI-exponerade företagen har haft snabbare produktivitetstillväxt sedan 2023 och anställda med AI-exponerade utbildningar något bättre inkomstutveckling, medan det har gått sämre för nyutexaminerade från sådana utbildningar (Tillväxtanalys, Rapport 2026:17, september).</li>'
+                   '<li><b>Mars.</b> Arbetsrapporterna <a href="https://www.oru.se/globalassets/oru-sv/institutioner/hh/workingpapers/workingpapers2026/wp-2-2026.pdf">&rdquo;Same Storm, Different Boats&rdquo;</a> om generativ AI och ålder vid anställning (Lodefalk, Löthman, Koch och Engberg), med en <a href="https://www.dn.se/debatt/ja-ai-hotar-ungas-jobb-men-inte-som-vi-trott/">debattartikel i DN</a>, och <a href="https://docs.iza.org/dp18515.pdf">&rdquo;Who Adopts AI?&rdquo;</a> (Pulito, Pytlikova, Schroeder och Lodefalk).</li>'
+                   '<li><b>September.</b> <a href="https://doi.org/10.5281/zenodo.21873967">DAIOE</a> blev ett öppet, citerbart dataset; 2025 års version kom i oktober. Yifan Lyu började som postdoktor i labbet.</li>'
+                   '<li><b>Oktober.</b> <a href="https://doi.org/10.1007/s44206-026-00285-z">&rdquo;Artificial Intelligence for Public Use&rdquo;</a> (Lodefalk, Engberg, Lidskog, Skargren och Tang) publicerades öppet i <i>Digital Society</i>.</li>'
+                   '<li><b>I klustret.</b> Nordström Skans och Sokolow Romin (Uppsala universitet) ser ännu ingen bred AI-driven strukturomvandling. De mest AI-exponerade företagen har ökat produktiviteten snabbare sedan 2023, medan nyutexaminerade från AI-exponerade utbildningar har fått det sämre (Tillväxtanalys, <a href="https://www.tillvaxtanalys.se/publikationer/rapport/rapportserien/strukturomvandligenochai.129145.html">Rapport 2026:17</a>).</li>'
                    '</ul>'),
         },
         "2026-09": {
