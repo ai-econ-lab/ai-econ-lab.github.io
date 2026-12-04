@@ -4736,7 +4736,7 @@ def brief(lang="en"):
          through it; text in data/cluster.yaml). Two stacked rows cost the line that pushed the
          Swedish October issue onto a second page. -->
     <div class="bpartner">
-      <div class="bpartner-marks"><img class="aielmark" src="/assets/logos/aiel_plaque.png" alt="AI-Econ Lab" style="height:21px;width:auto">{partner_mark("aiscaf", 18, "AISCAF")}{partner_mark("wasphs", 9, "WASP-HS")}</div>
+      <div class="bpartner-marks"><img class="aielmark" src="/assets/logos/aiel_plaque.svg" alt="AI-Econ Lab" style="height:21px;width:auto">{partner_mark("aiscaf", 18, "AISCAF")}{partner_mark("wasphs", 9, "WASP-HS")}</div>
       <span>AIEL Monitor · {issue} · {L("Örebro University and RATIO","Örebro universitet och RATIO")}<br>ai-econlab.com/monitor<br>{_cb["standing"][_clang]}</span>
     </div></footer>
 </article></div>"""
