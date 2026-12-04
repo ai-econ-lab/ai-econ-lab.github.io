@@ -930,3 +930,6 @@ ul.tight li{margin:2px 0}
 @media print{
   .bseason{top:0;width:12mm;height:14.2mm}
 }
+
+/* The lab's own plaque leads the footer's logo row (added 4 Dec 2026; the brief had never carried it). */
+@media print{ .bpartner-marks{gap:11px} .bpartner{gap:11px} }

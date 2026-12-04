@@ -4701,7 +4701,8 @@ def brief(lang="en"):
     # One copy, upper right on screen and in print (the buttons wrap below the headline at the
     # brief's width, so the corner is free in both).
     _season_screen = ""
-    _season_print = f'<span class="bseason">{_tree_svg}</span>' if theme == "review" else ""
+    # Every December issue, whatever its theme (ML, 4 Dec 2026: "we should have that every december").
+    _season_print = f'<span class="bseason">{_tree_svg}</span>' if issue.endswith("-12") else ""
     body = f"""<div class="wrap brief"><article class="briefsheet">
   <header class="bhead">{_season_print}
     <div><p class="kicker">{L("AIEL Monitor · monthly brief","AIEL Monitor · månadsbrev")} · {issue}{(" · " + L("the year in review","året i backspegeln")) if theme in headlines else ""}</p>
@@ -4735,8 +4736,8 @@ def brief(lang="en"):
          through it; text in data/cluster.yaml). Two stacked rows cost the line that pushed the
          Swedish October issue onto a second page. -->
     <div class="bpartner">
-      <div class="bpartner-marks">{partner_mark("aiscaf", 18, "AISCAF")}{partner_mark("wasphs", 9, "WASP-HS")}</div>
-      <span>AIEL Monitor · {issue} · {L("Örebro University and RATIO","Örebro universitet och RATIO")} · ai-econlab.com/monitor<br>{_cb["standing"][_clang]}</span>
+      <div class="bpartner-marks"><img class="aielmark" src="/assets/logos/aiel_plaque.png" alt="AI-Econ Lab" style="height:21px;width:auto">{partner_mark("aiscaf", 18, "AISCAF")}{partner_mark("wasphs", 9, "WASP-HS")}</div>
+      <span>AIEL Monitor · {issue} · {L("Örebro University and RATIO","Örebro universitet och RATIO")}<br>ai-econlab.com/monitor<br>{_cb["standing"][_clang]}</span>
     </div></footer>
 </article></div>"""
     return shell(f"{L('AIEL Monitor Brief','AIEL Monitor-brief')}, {mname} {today.year} · {SITE['brand']['name']}",
