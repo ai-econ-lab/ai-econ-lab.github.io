@@ -4692,12 +4692,23 @@ def brief(lang="en"):
     # The series standfirst, unless the theme has its own headline and lede.
     _gsub = "" if theme in headlines else f'''<p class="bsub">{(L("A monthly snapshot of AI in the Swedish labour market from the AI-Econ Lab, from public data.", "En månatlig överblick över AI på den svenska arbetsmarknaden från AI-Econ Lab, från öppna data.") if theme in SWEDEN_ONLY_THEMES else L("A monthly snapshot of AI in the labour market from the AI-Econ Lab, covering international trends with Sweden in more depth, from public data.", "En månatlig överblick över AI på arbetsmarknaden från AI-Econ Lab, med internationella trender och Sverige på djupet, från öppna data."))}
         {L("This month","Denna månad")}: {h(th_title)}{"" if th_title.rstrip()[-1:] in "?!." else "."}</p>'''
+    # December year-in-review only (ML, 4 Dec 2026): a small line-drawn fir tree, upper right, in
+    # the brief's blue. Two copies: one beside the buttons on screen, one in the empty corner of
+    # the printed sheet (where the buttons are hidden), absolutely placed so it takes no width
+    # from the lede and cannot push the issue onto a second page.
+    _tree_svg = ('<svg viewBox="0 0 40 52" width="100%" height="100%" aria-hidden="true" focusable="false">'
+                 '<path d="M20 3 L30 17 H24.5 L33 29 H27 L36 42 H4 L13 29 H7 L15.5 17 H10 Z" fill="none" '
+                 'stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+                 '<path d="M17.5 42 V48.5 H22.5 V42" fill="none" stroke="currentColor" stroke-width="1.6" '
+                 'stroke-linejoin="round"/></svg>')
+    _season_screen = f'<span class="bseason bseason--screen">{_tree_svg}</span>' if theme == "review" else ""
+    _season_print = f'<span class="bseason bseason--print">{_tree_svg}</span>' if theme == "review" else ""
     body = f"""<div class="wrap brief"><article class="briefsheet">
-  <header class="bhead">
+  <header class="bhead">{_season_print}
     <div><p class="kicker">{L("AIEL Monitor · monthly brief","AIEL Monitor · månadsbrev")} · {issue}{(" · " + L("the year in review","året i backspegeln")) if theme in headlines else ""}</p>
       <h1 class="btitle">{h(headlines[theme]) if theme in headlines else L("AI and the labour market","AI och arbetsmarknaden") + ", " + mname + " " + str(today.year)}</h1>
       {f'<p class="bsub blede">{setups[theme]}</p>' if theme in headlines else ""}{_gsub}</div>
-    <div class="bactions">
+    <div class="bactions">{_season_screen}
       <button class="btn primary" id="printbrief" type="button">{L("↓ Download PDF","↓ Ladda ner PDF")}</button>
       {subscribe}
       <span class="blang"><a href="/monitor/brief/"{en_cur}>EN</a> · <a href="/monitor/brief/sv/"{sv_cur}>SV</a></span>
