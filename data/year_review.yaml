@@ -133,12 +133,14 @@ ads:
     part: true
 groups:
   office:
-    name_en: office professions
-    name_sv: kontorsyrken
-    gloss_en: finance, HR, marketing, communications and law, plus secretaries and office assistants
-    gloss_sv: ekonomi, HR, marknadsföring, kommunikation och juridik samt sekreterare och kontorsassistenter
-    rule_en: SSYK 24, 261, 331, 334 and 41
-    rule_sv: SSYK 24, 261, 331, 334 och 41
+    name_en: professional office occupations
+    name_sv: kvalificerade kontorsyrken
+    chart_en: Office jobs
+    chart_sv: Kontorsyrken
+    gloss_en: finance, administration and law
+    gloss_sv: ekonomi, förvaltning och juridik
+    rule_en: SSYK 24, 261, 331 and 334
+    rule_sv: SSYK 24, 261, 331 och 334
     codes:
     - '2411'
     - '2412'
@@ -164,34 +166,20 @@ groups:
     - '3341'
     - '3342'
     - '3343'
-    - '4111'
-    - '4112'
-    - '4113'
-    - '4114'
-    - '4115'
-    - '4116'
-    - '4117'
-    - '4119'
     labels:
     - Advokater
     - Affärs- och företagsjurister
-    - Backofficepersonal m.fl.
     - Banktjänstemän
     - Chefssekreterare och VD-assistenter m.fl.
     - Controller
     - Domare
     - Domstols- och juristsekreterare m.fl.
-    - Ekonomiassistenter m.fl.
     - Finansanalytiker och investeringsrådgivare m.fl.
     - Förvaltnings- och organisationsjurister
     - Gruppledare för kontorspersonal
     - Informatörer; kommunikatörer och PR-specialister
-    - Inköps- och orderassistenter
     - Lednings- och organisationsutvecklare
-    - Löne- och personaladministratörer
-    - Marknads- och försäljningsassistenter
     - Marknadsanalytiker och marknadsförare m.fl.
-    - Medicinska sekreterare; vårdadministratörer m.fl.
     - Mäklare inom finans
     - Nationalekonomer och makroanalytiker m.fl.
     - Personal- och HR-specialister
@@ -199,58 +187,56 @@ groups:
     - Redovisningsekonomer
     - Revisorer m.fl.
     - Skadereglerare och värderare
-    - Skolassistenter m.fl.
     - Traders och fondförvaltare
     - Övriga ekonomer
     - Övriga jurister
-    - Övriga kontorsassistenter och sekreterare
     series:
     - year: 2020
-      ads: 38058
-      floor_n: 71
-      broad_n: 170
-      floor_pct: 0.19
-      broad_pct: 0.45
-      part: false
-    - year: 2021
-      ads: 55922
-      floor_n: 69
-      broad_n: 268
-      floor_pct: 0.12
-      broad_pct: 0.48
-      part: false
-    - year: 2022
-      ads: 71546
-      floor_n: 110
-      broad_n: 354
-      floor_pct: 0.15
+      ads: 23398
+      floor_n: 41
+      broad_n: 115
+      floor_pct: 0.18
       broad_pct: 0.49
       part: false
+    - year: 2021
+      ads: 35815
+      floor_n: 46
+      broad_n: 191
+      floor_pct: 0.13
+      broad_pct: 0.53
+      part: false
+    - year: 2022
+      ads: 44855
+      floor_n: 66
+      broad_n: 223
+      floor_pct: 0.15
+      broad_pct: 0.5
+      part: false
     - year: 2023
-      ads: 54263
-      floor_n: 102
-      broad_n: 296
-      floor_pct: 0.19
-      broad_pct: 0.55
+      ads: 33838
+      floor_n: 58
+      broad_n: 172
+      floor_pct: 0.17
+      broad_pct: 0.51
       part: false
     - year: 2024
-      ads: 43222
-      floor_n: 101
-      broad_n: 285
-      floor_pct: 0.23
-      broad_pct: 0.66
+      ads: 28027
+      floor_n: 55
+      broad_n: 166
+      floor_pct: 0.2
+      broad_pct: 0.59
       part: false
     - year: 2025
-      ads: 41287
-      floor_n: 131
-      broad_n: 341
+      ads: 27917
+      floor_n: 88
+      broad_n: 230
       floor_pct: 0.32
-      broad_pct: 0.83
+      broad_pct: 0.82
       part: false
     - year: 2026
-      ads: 30939
-      floor_n: 180
-      broad_n: 447
-      floor_pct: 0.58
-      broad_pct: 1.44
+      ads: 21589
+      floor_n: 129
+      broad_n: 321
+      floor_pct: 0.6
+      broad_pct: 1.49
       part: true

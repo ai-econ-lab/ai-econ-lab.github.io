@@ -63,23 +63,25 @@ MONTHS_SV = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "aug
 # left ICT and research? Codes listed explicitly so a group cannot change silently between
 # builds; the labels the employment service uses are written into the yaml for checking.
 GROUPS = {
-    # Rule-based since 4 Dec 2026 (ML): SCB's own groups, not a hand-picked list. SSYK 24 (fördjupad
-    # högskolekompetens inom ekonomi och förvaltning), 261 (jurister), 331 (banktjänstemän och
-    # redovisningsekonomer), 334 (sekreterare) and 41 (kontorsassistenter och sekreterare). Out of
-    # 33 by the kind of work, not the result: 332 sales and purchasing, 333 brokers and agents,
-    # 335 inspectors and tax/social-insurance officers, 336 police. The hand-picked ten of 30 Nov
-    # (2411 2412 2421 2422 2423 2431 2614 2615 3359 4119) showed a full catch-up the rule-based
-    # group does not; see ai-monitor notes/brief-2026-12-draft_for-review.md.
+    # Rule-based since 4 Dec 2026 (ML, option E): professional occupations in finance,
+    # administration and law, by SCB's own groups. SSYK 24 (fördjupad högskolekompetens inom
+    # ekonomi och förvaltning), 261 (jurister), 331 (banktjänstemän och redovisningsekonomer) and
+    # 334 (chefs- och juristsekreterare). Out of 33 by the kind of work, decided before the results
+    # were seen for each: 332 sales and purchasing, 333 brokers and agents, 335 inspectors and
+    # tax/social-insurance officers, 336 police. Group 41 (assistants) out: medical secretaries
+    # (4117) and school assistants (4116) are not office work in this sense. Earlier variants (the
+    # hand-picked ten of 30 Nov, 24+261+331+334+41) are in ai-monitor
+    # notes/brief-2026-12-draft_for-review.md.
     "office": {
-        "name_en": "office professions", "name_sv": "kontorsyrken",
-        "gloss_en": "finance, HR, marketing, communications and law, plus secretaries and office assistants",
-        "gloss_sv": "ekonomi, HR, marknadsföring, kommunikation och juridik samt sekreterare och kontorsassistenter",
-        "rule_en": "SSYK 24, 261, 331, 334 and 41",
-        "rule_sv": "SSYK 24, 261, 331, 334 och 41",
+        "name_en": "professional office occupations", "name_sv": "kvalificerade kontorsyrken",
+        "chart_en": "Office jobs", "chart_sv": "Kontorsyrken",  # short: the heading above names them in full
+        "gloss_en": "finance, administration and law",
+        "gloss_sv": "ekonomi, förvaltning och juridik",
+        "rule_en": "SSYK 24, 261, 331 and 334",
+        "rule_sv": "SSYK 24, 261, 331 och 334",
         "codes": ["2411", "2412", "2413", "2414", "2415", "2419", "2421", "2422", "2423", "2431",
                   "2432", "2611", "2612", "2613", "2614", "2615", "2619", "3311", "3312", "3313",
-                  "3314", "3341", "3342", "3343", "4111", "4112", "4113", "4114", "4115", "4116",
-                  "4117", "4119"]},
+                  "3314", "3341", "3342", "3343"]},
 }
 
 
