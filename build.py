@@ -3974,11 +3974,25 @@ def brief(lang="en"):
     _w_en, _w_sv = _tens[_wt]
     if not 1.7 <= _ga[-1]["pct"] / _ga[0]["pct"] < 2:
         raise SystemExit("brief: genAI use no longer 'nearly doubled in two years'. Reword takeaways['review'].")
+    # ML, 4 Dec 2026: lead with the highest demand figure (the October ceiling, same months as
+    # the washing brief) and its rise, then the long run on the strict floor, each series named.
+    # Never one figure for two series (reference_monitor_two_measures).
+    if SAMEM["year"] != _y1:
+        raise SystemExit("brief: washing_samemonths.yaml is not for the review year; refresh it.")
+    _ceil_now = SAMEM["current"]["ceiling"]
+    _ceil_rise = int(round((_ceil_now / SAMEM["previous"]["ceiling"] - 1) * 100, -1))
+    _tyrs, _tfl = TREND["trend"]["years"], TREND["trend"]["floor_values"]
+    if _tyrs[-1] != _y1:
+        raise SystemExit("brief: trend.yaml does not end in the review year; refresh it.")
+    _fl_x10 = _tfl[-1] / _tfl[_tyrs.index(_y1 - 10)]
+    if not 9.5 <= _fl_x10 < 10.5:
+        raise SystemExit(f"brief: strict floor is {_fl_x10:.1f}x its level ten years ago, not tenfold. "
+                         "Reword setups['review'].")
     # A theme may carry its own headline, which then replaces the series title, and its setup
     # moves up into the standfirst as the lede (December 2026: the finding, not the slot name).
     headlines = {
-        "review": L("Half of Sweden has unwrapped AI. Employers are only now putting it on their wish lists.",
-                    "AI på allt fler arbetsplatser men sällan på önskelistan vid nyrekrytering"),  # Lydia, 4 Dec 2026
+        "review": L("AI at more and more workplaces, and more and more often on hiring wish lists.",  # ML 4 Dec 2026
+                    "AI på allt fler arbetsplatser och allt oftare på önskelistan vid nyrekrytering"),  # Lydia, 4 Dec 2026; "sällan" out (ML)
     }
     _one_in = int(round(100 / _ya[-1]["pct"] / 10) * 10)
 
@@ -4259,15 +4273,21 @@ def brief(lang="en"):
     setups = {
         "review": L(
             f"More than half of Swedes aged 16 to 74 have now tried generative AI, and {_w_en} in ten "
-            f"employees use it at work. Employers' wish lists have moved more slowly: only one job ad in "
-            f"{_one_in} asks for an AI skill in the role itself. The surprise of {_y1} is the office. Until "
+            f"employees use it at work. Employers ask for AI skills more and more often. From January to "
+            f"{_sm_mo_en} {_y1}, up to {_p(_ceil_now, 1)}% of job ads asked for an AI skill, {_ceil_rise}% more "
+            f"than in the same months of {_yprev}. On the strictest measure, where the role itself requires a "
+            f"named AI skill, the share has grown tenfold in ten years. AI is a specific skill, not a general "
+            f"one like teamwork, so its share of ads will never be as large. The surprise of {_y1} is the office. Until "
             f"{_yprev - 1}, jobs in {_go['gloss_en']} asked for AI less than half as often as the average "
             f"job. This year they caught up.",
             # Swedish wording by Lydia Löthman, 4 Dec 2026.
             f"Mer än hälften av svenskarna mellan 16 och 74 år har nu provat generativ AI och {_w_sv} av "
-            f"tio sysselsatta använder teknologin i arbetet. Trots den utbredda användningen är explicita "
-            f"krav på AI-kompetens vid rekrytering dock fortfarande ovanliga: bara en av {_one_in} "
-            f"jobbannonser innehåller ett sådant krav. Utvecklingen är särskilt intressant inom de "
+            f"tio sysselsatta använder teknologin i arbetet. Arbetsgivarna efterfrågar också AI-kompetens "
+            f"allt oftare. Från januari till {_sm_mo_sv} {_y1} efterfrågade upp till {_p(_ceil_now, 1)} procent "
+            f"av jobbannonserna en AI-kompetens, {_ceil_rise} procent fler än samma månader {_yprev}. Med det "
+            f"striktaste måttet, där tjänsten själv kräver en namngiven AI-kompetens, har andelen tiodubblats "
+            f"på tio år. AI är en specifik kompetens och inte en allmän som samarbetsförmåga, så andelen "
+            f"kan inte väntas bli lika stor. Utvecklingen är särskilt intressant inom de "
             f"traditionella kontorsyrkena. Fram till {_yprev - 1} var andelen jobbannonser med krav på "
             f"AI-kompetens inom {_go['gloss_sv']} mindre än hälften så stor som på arbetsmarknaden i stort. "
             f"I år har skillnaden däremot utjämnats."),
@@ -4622,14 +4642,15 @@ def brief(lang="en"):
         # (ML, 30 Nov 2026: "give a sense of our activities in the lab and cluster"). Cluster
         # items carry full credit (cluster.yaml rule 1).
         "2026-12": {
-            "h_en": "The lab and the cluster in 2026", "h_sv": "Labbet och klustret 2026",
+            "h_en": "The lab and the cluster in 2026: some examples", "h_sv": "Labbet och klustret 2026: några exempel",  # ML 4 Dec: a selection, not the whole year
             "en": ('<ul class="bnews">'
                    '<li><b>March.</b> Working papers &ldquo;Same Storm, Different Boats&rdquo; on generative AI and age in hiring (Lodefalk, Löthman, Koch and Engberg), with an op-ed in DN, and &ldquo;Who Adopts AI?&rdquo; (Pulito, Pytlikova, Schroeder and Lodefalk).</li>'
                    '<li><b>June.</b> The fourth conference on AI and white-collar work, at Katrinelund: 27 participants, 12 papers.</li>'
                    '<li><b>August.</b> The AIEL Monitor launched, with this monthly brief.</li>'
                    '<li><b>September.</b> DAIOE became an open, citable dataset; the 2025 vintage followed in October. Yifan Lyu joined the lab as a postdoctoral researcher.</li>'
                    '<li><b>October.</b> &ldquo;Artificial Intelligence for Public Use&rdquo; (Lodefalk, Engberg, Lidskog, Skargren and Tang) published open access in <i>Digital Society</i>.</li>'
-                   '<li><b>In the cluster.</b> Nordström Skans and Sokolow Romin (Uppsala University) find worse outcomes since 2023 for new graduates in fields where AI is especially relevant (Growth Analysis, Rapport 2026:17, September).</li>'
+                   # ML 4 Dec 2026: follow the authors' own summary (Rapport 2026:17, Sammanfattning; WP abstract 29 Sep), not only the graduate result.
+                   '<li><b>In the cluster.</b> Nordström Skans and Sokolow Romin (Uppsala University) find no broad AI-driven structural change yet. The most AI-exposed firms have had faster productivity growth since 2023, and workers with AI-exposed education slightly better earnings growth, while new graduates from such programmes have fared worse (Growth Analysis, Rapport 2026:17, September).</li>'
                    '</ul>'),
             "sv": ('<ul class="bnews">'
                    '<li><b>Mars.</b> Arbetsrapporterna &rdquo;Same Storm, Different Boats&rdquo; om generativ AI och ålder vid anställning (Lodefalk, Löthman, Koch och Engberg), med en debattartikel i DN, och &rdquo;Who Adopts AI?&rdquo; (Pulito, Pytlikova, Schroeder och Lodefalk).</li>'
@@ -4637,7 +4658,7 @@ def brief(lang="en"):
                    '<li><b>Augusti.</b> AIEL Monitor lanserades, med det här månadsbrevet.</li>'
                    '<li><b>September.</b> DAIOE blev ett öppet, citerbart dataset; 2025 års version kom i oktober. Yifan Lyu började som postdoktor i labbet.</li>'
                    '<li><b>Oktober.</b> &rdquo;Artificial Intelligence for Public Use&rdquo; (Lodefalk, Engberg, Lidskog, Skargren och Tang) publicerades öppet i <i>Digital Society</i>.</li>'
-                   '<li><b>I klustret.</b> Nordström Skans och Sokolow Romin (Uppsala universitet) finner sämre utfall sedan 2023 för nyutexaminerade inom AI-relevanta utbildningar (Tillväxtanalys, Rapport 2026:17, september).</li>'
+                   '<li><b>I klustret.</b> Nordström Skans och Sokolow Romin (Uppsala universitet) ser ännu ingen bred AI-driven strukturomvandling. De mest AI-exponerade företagen har haft snabbare produktivitetstillväxt sedan 2023 och anställda med AI-exponerade utbildningar något bättre inkomstutveckling, medan det har gått sämre för nyutexaminerade från sådana utbildningar (Tillväxtanalys, Rapport 2026:17, september).</li>'
                    '</ul>'),
         },
         "2026-09": {
