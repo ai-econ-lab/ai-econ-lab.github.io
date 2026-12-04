@@ -34,6 +34,7 @@ from labels import MAX_LABEL_CHARS, shorten  # noqa: E402
 DATA_FILES = [
     "monitor.yaml", "cross_country.yaml", "cross_country_adoption.yaml",
     "cross_country_demand.yaml", "swe_adoption.yaml", "swe_adoption_sector.yaml", "demand_by_sector.yaml",
+    "outside_it.yaml",
     "nordic_adoption_size.yaml",
     "daioe_exposure.yaml",
     "entry_level_squeeze.yaml", "working_conditions.yaml", "akavia.yaml",
@@ -127,6 +128,7 @@ DAIOE_EXP = load("daioe_exposure.yaml")
 NEWS     = load("news.yaml")
 WAGES    = load("wages.yaml")
 OCCUP    = load("occupations.yaml")
+OUTIT    = load("outside_it.yaml")       # AI demand outside IT (scripts/refresh_outside_it.py, 4 Dec 2026)
 OCCTIER  = load("occupation_tiers.yaml")
 MONTHLY  = load("monthly_demand.yaml")
 # The trend is generated (scripts/refresh_trend.py) rather than typed into monitor.yaml,
@@ -2419,6 +2421,79 @@ def occupations_block():
                next_up="annually, with the JobTech year files")}"""
 
 
+def outside_it_svg():
+    """Two lines on one axis: professional office jobs against other jobs outside IT, strict
+    measure, 2020 onwards. Same drawing as the December brief's chart (review_svg); IT is left
+    out because it carries half of all AI-skill ads and would flatten everything else."""
+    off, oth = OUTIT["series"]["office"], OUTIT["series"]["other"]
+    years = [r["year"] for r in off]
+    if years != [r["year"] for r in oth]:
+        raise SystemExit("outside_it_svg: series cover different years")
+    W, H = 900, 262
+    x0, x1, top, bot = 74, 700, 32, 226
+    hi = 0.1 * (int(max(r["floor_pct"] for r in off + oth) / 0.1) + 1)
+    X = lambda y: x0 + years.index(y) / (len(years) - 1) * (x1 - x0)
+    Y = lambda v: bot - v / hi * (bot - top)
+    p = [f'<svg class="rankchart review" viewBox="0 0 {W} {H}" role="img" '
+         f'aria-label="Share of job ads requiring a named AI skill, professional office jobs against other jobs outside IT">']
+    k = 0.0
+    while k <= hi + 1e-9:
+        p.append(f'<line class="grid" x1="{x0}" y1="{Y(k):.1f}" x2="{x1}" y2="{Y(k):.1f}"/>')
+        p.append(f'<text class="tick" x="{x0 - 8}" y="{Y(k) + 4:.1f}" text-anchor="end" style="font-size:12px">{k:.1f}</text>')
+        k += 0.1
+    for y in years:
+        p.append(f'<text class="tick" x="{X(y):.1f}" y="{bot + 20:.1f}" text-anchor="middle" style="font-size:12.5px">{y}</text>')
+    # Names on two lines under the end value, so they fit the right margin (clipped on one line).
+    for ser, col, name, side in ((oth, "var(--ink-3, #8a8f98)", ("Other jobs", "outside IT"), 1),
+                                 (off, "var(--c2)", ("Professional", "office jobs"), -1)):
+        pts = [(X(r["year"]), Y(r["floor_pct"]), r) for r in ser]
+        p.append(f'<polyline fill="none" stroke="{col}" stroke-width="3.2" points="'
+                 + " ".join(f"{x:.1f},{y:.1f}" for x, y, _ in pts) + '"/>')
+        for x, y, r in pts:
+            fill = "var(--paper, #fff)" if r.get("part") else col
+            p.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.4" fill="{fill}" stroke="{col}" stroke-width="2"/>')
+        x, y, r = pts[0]
+        p.append(f'<text x="{x + 6:.1f}" y="{y + (-12 if side > 0 else 22):.1f}" style="font-size:13px;font-weight:700" fill="{col}">{r["floor_pct"]:.2f}</text>')
+        lx, ly, lr = pts[-1]
+        p.append(f'<text x="{lx + 12:.1f}" y="{ly + 5:.1f}" style="font-size:14px;font-weight:700" fill="{col}">{lr["floor_pct"]:.2f}</text>')
+        for i, part in enumerate(name):
+            p.append(f'<text x="{lx + 12:.1f}" y="{ly + 22 + 15 * i:.1f}" style="font-size:12.5px;font-weight:700" fill="{col}">{h(part)}</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+def outside_it_block():
+    """AI demand outside IT (ML, 4 Dec 2026). Half of all AI-skill ads are IT jobs, so the national
+    share is carried by IT; outside it, professional office jobs have moved from below other
+    jobs to about twice their share. Each phrase is guarded so a new vintage cannot leave it stale."""
+    m = OUTIT["meta"]; off = {r["year"]: r for r in OUTIT["series"]["office"]}
+    oth = {r["year"]: r for r in OUTIT["series"]["other"]}; it = {r["year"]: r for r in OUTIT["series"]["it"]}
+    y1, y0 = m["last_year"], min(off)
+    ratio = off[y1]["floor_pct"] / oth[y1]["floor_pct"]
+    if not 1.8 <= ratio < 2.3:
+        raise SystemExit(f"outside_it_block: office is {ratio:.2f}x other non-IT jobs, not 'about twice'. Reword.")
+    if not 45 <= m["it_share_of_ai_ads_last_year"] <= 55:
+        raise SystemExit("outside_it_block: IT no longer holds about half of AI-skill ads. Reword.")
+    _pre = [y for y in off if y < y1 - 1]
+    if not all(off[y]["floor_pct"] <= oth[y]["floor_pct"] + 0.005 for y in _pre):
+        raise SystemExit("outside_it_block: office jobs were not at or below other jobs before the rise. Reword.")
+    mo = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December"][m["last_year_months"] - 1]
+    return f"""<div class="grouphdr" id="outside-it" style="margin-top:30px">Outside IT
+      <span class="preview-flag">◔ Office jobs · {y0}–{y1}</span></div>
+    <p class="secintro" style="margin-top:4px">About half of all job ads that require a named AI skill are IT jobs
+      ({m['it_share_of_ai_ads_last_year']}% in {y1}, where {it[y1]['floor_pct']:.1f}% of IT ads ask for one), so the
+      national share is carried by IT. Outside IT, professional office jobs in finance, administration and law asked
+      for AI skills no more often than other jobs until {y1 - 2}. In {y1} they do so about twice as often:
+      <b>{off[y1]['floor_pct']:.2f}%</b> against {oth[y1]['floor_pct']:.2f}%.</p>
+    <div class="dotwrap">{outside_it_svg()}</div>
+    <p class="psub" style="margin-top:6px">{y1} covers January to {mo} (hollow points). Professional office
+      jobs had {off[y1]['floor_n']} such ads in {y1}, so the latest point moves with small numbers.
+      {h(m['groups']['office'])}; {h(m['groups']['it'])}.</p>
+    {figfooter("outside_it.csv", f"{m['source']} · strict measure · {y0}–{y1}", svg_name="outside_it.svg",
+               next_up="quarterly, with the JobTech files")}"""
+
+
 def occupation_tiers_block():
     """The builder/integrator/user split cut by occupation. A compact table rather than a chart:
     three shares per row that deliberately do not sum to 100, which a stacked bar would hide."""
@@ -2481,6 +2556,7 @@ def demand_section(tiles, seg):
     {monthly_block()}
     {livewindow_block()}
     {occupations_block()}
+    {outside_it_block()}
     {occupation_tiers_block()}
     {governance_block()}
     {vocabulary_block()}
@@ -5170,6 +5246,16 @@ def emit_data(out):
         for r in OCCTIER["rows"]:
             w.writerow([r["name"], shorten(str(r["name"])), r["n"], r["builder"], r["integrator"],
                         r["user"], OCCTIER["meta"]["year"]])
+    with (d / "outside_it.csv").open("w", newline="", encoding="utf-8") as f:
+        w = _csv.writer(f)
+        w.writerow(["group", "year", "advertisements", "ads_requiring_ai_in_role", "pct", "partial_year", "definition"])
+        for g in ("office", "other", "it"):
+            for r in OUTIT["series"][g]:
+                w.writerow([g, r["year"], r["ads"], r["floor_n"], r["floor_pct"], r["part"], OUTIT["meta"]["definition"]])
+    (d / "outside_it.svg").write_text(chart_standalone(
+        outside_it_svg(), title="AI demand outside IT: professional office jobs against other jobs",
+        source=f"{OUTIT['meta']['source']} · strict measure (the role requires a named AI skill), % of ads · IT jobs (SSYK 25, 351) left out"),
+        encoding="utf-8")
     with (d / "occupations_ai_demand.csv").open("w", newline="", encoding="utf-8") as f:
         w = _csv.writer(f)
         # Full official title, the Swedish title the employment service uses, and the display
