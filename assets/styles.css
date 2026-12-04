@@ -921,11 +921,12 @@ ul.tight li{margin:2px 0}
 .bnews li{break-inside:avoid;margin:0 0 5px}
 @media print{.bnews{font-size:8.2pt;line-height:1.3;column-gap:16px}.bnews li{margin-bottom:3px}}
 
-/* December year-in-review: a small line-drawn fir tree, upper right (ML, 4 Dec 2026). */
+/* December year-in-review: a small tree built from the brief's bars, upper right (ML, 4 Dec 2026).
+   Absolute in the header corner on screen and in print; the headline keeps clear of it. */
 .bhead{position:relative}
-.bseason{display:block;color:var(--c1)}
-.bseason--screen{width:30px;height:39px;margin-bottom:2px}
-.bseason--print{display:none}
+.bseason{display:block;position:absolute;top:2px;right:0;width:32px;height:38px}
+.bhead:has(.bseason) .btitle, .bhead:has(.bseason) .kicker{padding-right:46px}
+/* Print: top on the kicker's cap height, base on the first headline baseline. */
 @media print{
-  .bseason--print{display:block;position:absolute;top:0;right:0;width:13mm;height:17mm}
+  .bseason{top:0;width:12mm;height:14.2mm}
 }

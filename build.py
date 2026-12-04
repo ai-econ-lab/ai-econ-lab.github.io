@@ -4692,17 +4692,16 @@ def brief(lang="en"):
     # The series standfirst, unless the theme has its own headline and lede.
     _gsub = "" if theme in headlines else f'''<p class="bsub">{(L("A monthly snapshot of AI in the Swedish labour market from the AI-Econ Lab, from public data.", "En månatlig överblick över AI på den svenska arbetsmarknaden från AI-Econ Lab, från öppna data.") if theme in SWEDEN_ONLY_THEMES else L("A monthly snapshot of AI in the labour market from the AI-Econ Lab, covering international trends with Sweden in more depth, from public data.", "En månatlig överblick över AI på arbetsmarknaden från AI-Econ Lab, med internationella trender och Sverige på djupet, från öppna data."))}
         {L("This month","Denna månad")}: {h(th_title)}{"" if th_title.rstrip()[-1:] in "?!." else "."}</p>'''
-    # December year-in-review only (ML, 4 Dec 2026): a small line-drawn fir tree, upper right, in
-    # the brief's blue. Two copies: one beside the buttons on screen, one in the empty corner of
-    # the printed sheet (where the buttons are hidden), absolutely placed so it takes no width
-    # from the lede and cannot push the issue onto a second page.
-    _tree_svg = ('<svg viewBox="0 0 40 52" width="100%" height="100%" aria-hidden="true" focusable="false">'
-                 '<path d="M20 3 L30 17 H24.5 L33 29 H27 L36 42 H4 L13 29 H7 L15.5 17 H10 Z" fill="none" '
-                 'stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
-                 '<path d="M17.5 42 V48.5 H22.5 V42" fill="none" stroke="currentColor" stroke-width="1.6" '
-                 'stroke-linejoin="round"/></svg>')
-    _season_screen = f'<span class="bseason bseason--screen">{_tree_svg}</span>' if theme == "review" else ""
-    _season_print = f'<span class="bseason bseason--print">{_tree_svg}</span>' if theme == "review" else ""
+    # December year-in-review only (ML, 4 Dec 2026): a small tree, upper right, absolutely
+    # placed so it takes no width from the lede and cannot push the issue onto a second page.
+    # The tree is built from the brief's own parts (ML asked for an improvement, 4 Dec): bars
+    # widening downwards like a fir, rounded ends as in the charts, the brief's blue with one bar
+    # in the chart's orange as the ornament, and a trunk in the grey of the "all jobs" line.
+    _tree_svg = '<svg viewBox="0 -1 40 46" width="100%" height="100%" aria-hidden="true" focusable="false" fill="none" stroke-width="3.0" stroke-linecap="round"><line x1="20" y1="4" x2="20" y2="4" style="stroke:var(--c1)"/><line x1="16" y1="10" x2="24" y2="10" style="stroke:var(--c1)"/><line x1="12.5" y1="16" x2="27.5" y2="16" style="stroke:var(--c1)"/><line x1="9" y1="22" x2="31" y2="22" style="stroke:var(--c2)"/><line x1="5.5" y1="28" x2="34.5" y2="28" style="stroke:var(--c1)"/><line x1="2" y1="34" x2="38" y2="34" style="stroke:var(--c1)"/><line x1="20" y1="39" x2="20" y2="44" style="stroke:var(--ink-3, #8a8f98)"/></svg>'
+    # One copy, upper right on screen and in print (the buttons wrap below the headline at the
+    # brief's width, so the corner is free in both).
+    _season_screen = ""
+    _season_print = f'<span class="bseason">{_tree_svg}</span>' if theme == "review" else ""
     body = f"""<div class="wrap brief"><article class="briefsheet">
   <header class="bhead">{_season_print}
     <div><p class="kicker">{L("AIEL Monitor · monthly brief","AIEL Monitor · månadsbrev")} · {issue}{(" · " + L("the year in review","året i backspegeln")) if theme in headlines else ""}</p>
