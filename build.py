@@ -4277,18 +4277,14 @@ def brief(lang="en"):
             f"employees use it at work. Employers ask for AI skills more and more often: up to "
             f"{_p(_ceil_now, 1)}% of job ads in January–{_sm_mo_en} {_y1}, {_ceil_rise}% more than in the "
             f"same months of {_yprev}. On the strictest measure the share has grown tenfold in ten years. AI "
-            f"is a specific skill, not a general one like teamwork, so its share will never be as large. In "
-            f"professional office jobs in {_go['gloss_en']}, the share was clearly below average until "
-            f"{_base}. It has since tripled and is now level with the average.",
+            f"is a specific skill, not a general one like teamwork, so its share may never be as large.",
             # Swedish wording by Lydia Löthman, 4 Dec 2026.
             f"Mer än hälften av svenskarna mellan 16 och 74 år har nu provat generativ AI och {_w_sv} av "
             f"tio sysselsatta använder teknologin i arbetet. Arbetsgivarna efterfrågar också AI-kompetens "
             f"allt oftare: upp till {_p(_ceil_now, 1)} procent av jobbannonserna under januari–{_sm_mo_sv} "
             f"{_y1}, {_ceil_rise} procent fler än samma månader {_yprev}. Med det striktaste måttet har "
             f"andelen tiodubblats på tio år. AI är en specifik kompetens, inte en allmän som "
-            f"samarbetsförmåga, så andelen blir aldrig lika stor. I kvalificerade yrken inom "
-            f"{_go['gloss_sv']} låg andelen klart under genomsnittet fram till {_base}. Sedan dess har den "
-            f"tredubblats och ligger nu i nivå med genomsnittet."),
+            f"samarbetsförmåga, så andelen blir kanske aldrig lika stor."),  # office finding: under the chart only (ML 4 Dec)
         "jobquality": L(
             "Most of the debate on AI and work is about the number of jobs, less about what the jobs "
             "are like. We look at what the jobs are like, both as employees describe them and as "
