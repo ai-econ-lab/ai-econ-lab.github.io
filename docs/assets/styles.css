@@ -920,3 +920,16 @@ ul.tight li{margin:2px 0}
 .bnews{columns:2;column-gap:22px;margin:4px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.4;color:var(--ink-2)}
 .bnews li{break-inside:avoid;margin:0 0 5px}
 @media print{.bnews{font-size:8.2pt;line-height:1.3;column-gap:16px}.bnews li{margin-bottom:3px}}
+
+/* December year-in-review: a small tree built from the brief's bars, upper right (ML, 4 Dec 2026).
+   Absolute in the header corner on screen and in print; the headline keeps clear of it. */
+.bhead{position:relative}
+.bseason{display:block;position:absolute;top:2px;right:0;width:32px;height:38px}
+.bhead:has(.bseason) .btitle, .bhead:has(.bseason) .kicker{padding-right:46px}
+/* Print: top on the kicker's cap height, base on the first headline baseline. */
+@media print{
+  .bseason{top:0;width:12mm;height:14.2mm}
+}
+
+/* The lab's own plaque leads the footer's logo row (added 4 Dec 2026; the brief had never carried it). */
+@media print{ .bpartner-marks{gap:11px} .bpartner{gap:11px} }

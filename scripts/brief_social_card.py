@@ -29,6 +29,13 @@ TITLES_BY_MONTH = {
                 "sv": ("AI-exponerade jobb är mer krävande, men ger mer inflytande över arbetet",
                        "Andel anställda (medel över yrkesgrupper), minst mot mest AI-exponerade tredjedelen, 2024",
                        "Källa: SCB, Arbetsmiljöundersökningen 2024 × DAIOE. AI-Econ Lab, AIEL Monitor {m}. ai-econlab.com/monitor")},
+    # December 2026 (4 Dec): the year in review; the office group as signed by ML (option E).
+    "2026-12": {"en": ("Professional office jobs in Sweden now ask for AI skills as often as the average job",
+                       "Share of job ads where the role requires a named AI skill, %, 2020 to {mo_en} {y}",
+                       "Source: JobTech / Platsbanken, frozen v1.7 term list. Professional office jobs: SSYK 24, 261, 331, 334. AI-Econ Lab, AIEL Monitor {m}. ai-econlab.com/monitor"),
+                "sv": ("Kvalificerade kontorsyrken efterfrågar nu AI-kompetens lika ofta som genomsnittsjobbet",
+                       "Andel jobbannonser där tjänsten kräver en namngiven AI-kompetens, procent, 2020 till {mo_sv} {y}",
+                       "Källa: JobTech / Platsbanken, fryst termlista v1.7. Kvalificerade kontorsyrken: SSYK 24, 261, 331, 334. AI-Econ Lab, AIEL Monitor {m}. ai-econlab.com/monitor")},
 }
 
 def main():
@@ -50,14 +57,17 @@ def main():
         "february", "februari").replace("march", "mars")
     for lang, rel in (("en", "monitor/brief/index.html"), ("sv", "monitor/brief/sv/index.html")):
         page = (docs / rel).read_text(encoding="utf-8")
+        # A themed issue puts its heading inside the chart block (<h2 class="bh2 bh2--inchart">),
+        # and December puts four number tiles before it; take the block's first chart. Not every
+        # chart has a legend div after it (December labels its lines inline).
+        m_ = re.search(r'<div class="bchart">.*?(<svg.*?</svg>(?:\s*<div class="dblegend">.*?</div>)?)', page, re.S)
+        svg = m_.group(1)
         if a.month in TITLES_BY_MONTH:
-            # first chart plus its legend (the legend is a div after the svg)
-            svg = re.search(r'<div class="bchart">(<svg.*?</svg>\s*<div class="dblegend">.*?</div>)', page, re.S).group(1)
             svg = f'<div style="width:100%">{svg}</div>'
-        else:
-            svg = re.search(r'<div class="bchart">(<svg.*?</svg>)', page, re.S).group(1)
         # The card's subtitle carries the unit; drop the chart's own axis caption so it is not said twice.
-        svg = re.sub(r'<text[^>]*>(Share of all job advertisements on Platsbanken|Andel av alla jobbannonser på Platsbanken)</text>', '', svg)
+        svg = re.sub(r'<text[^>]*>(Share of all job advertisements on Platsbanken|Andel av alla jobbannonser på Platsbanken'
+                     r'|Share of job ads whose role asks for a named AI skill, %'
+                     r'|Andel jobbannonser där tjänsten kräver en namngiven AI-kompetens, procent)</text>', '', svg)
         title, sub, src = (t.format(y=y, m=a.month, mo_en=mo_en, mo_sv=mo_sv)
                            for t in TITLES_BY_MONTH.get(a.month, TITLES)[lang])
         html = f"""<!doctype html><html lang="{lang}" data-theme="light"><head><meta charset="utf-8">
