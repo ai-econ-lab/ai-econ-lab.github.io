@@ -3978,7 +3978,7 @@ def brief(lang="en"):
     # moves up into the standfirst as the lede (December 2026: the finding, not the slot name).
     headlines = {
         "review": L("Half of Sweden has unwrapped AI. Employers are only now putting it on their wish lists.",
-                    "Halva Sverige har packat upp AI. Arbetsgivarna har först nu skrivit upp den på önskelistan."),
+                    "AI på allt fler arbetsplatser men sällan på önskelistan vid nyrekrytering"),  # Lydia, 4 Dec 2026
     }
     _one_in = int(round(100 / _ya[-1]["pct"] / 10) * 10)
 
@@ -3990,13 +3990,15 @@ def brief(lang="en"):
             f"in {_y1}, level with all jobs at {_p(_aj[_y1]['floor_pct'], 2)}%. People and firms moved far "
             f"faster: use of generative AI nearly doubled in two years, and the share of firms using AI "
             f"went from {_yf[0]['pct']}% to {_yf[-1]['pct']}%*.",
-            f"I {_go['name_sv']} låg andelen annonser där tjänsten kräver en namngiven AI-kompetens mellan "
+            # Swedish wording by Lydia Löthman, 4 Dec 2026.
+            f"Inom kontorsyrkena låg andelen jobbannonser med explicita krav på AI-kompetens mellan "
             f"{_p(min(_flat), 2)} och {_p(max(_flat), 2)} procent fram till {_yprev - 1}, mindre än hälften "
-            f"av nivån för alla yrken. Sedan mer än fördubblades den på ett år, till "
-            f"{_p(_os_[_y1]['floor_pct'], 2)} procent {_y1}, i nivå med alla yrken på "
-            f"{_p(_aj[_y1]['floor_pct'], 2)} procent. Människor och företag gick mycket snabbare: "
-            f"användningen av generativ AI nästan fördubblades på två år, och andelen företag som använder "
-            f"AI gick från {_yf[0]['pct']} till {_yf[-1]['pct']} procent*."),
+            f"av nivån för samtliga yrken. Mellan {_yprev} och {_y1} mer än fördubblades andelen, från "
+            f"{_p(_os_[_yprev]['floor_pct'], 2)} till {_p(_os_[_y1]['floor_pct'], 2)} procent, och ligger nu "
+            f"i nivå med genomsnittet för samtliga yrken på {_p(_aj[_y1]['floor_pct'], 2)} procent. "
+            f"Samtidigt har AI-användningen blivit alltmer utbredd bland både individer och företag. "
+            f"Andelen av befolkningen som har provat generativ AI har nästan fördubblats på två år, liksom "
+            f"andelen företag som använder AI."),
         "jobquality": L(
             f"The most AI-exposed third of occupations looks like what work-environment research calls "
             f"active jobs: more demanding and more autonomous. In the most exposed occupations, on average "
@@ -4261,11 +4263,14 @@ def brief(lang="en"):
             f"{_one_in} asks for an AI skill in the role itself. The surprise of {_y1} is the office. Until "
             f"{_yprev - 1}, jobs in {_go['gloss_en']} asked for AI less than half as often as the average "
             f"job. This year they caught up.",
-            f"Mer än hälften av svenskarna mellan 16 och 74 år har nu provat generativ AI, och {_w_sv} av "
-            f"tio sysselsatta använder den i jobbet. Arbetsgivarnas önskelistor har ändrats långsammare: "
-            f"bara en jobbannons av {_one_in} kräver en AI-kompetens i själva tjänsten. Årets överraskning "
-            f"är kontoret. Fram till {_yprev - 1} efterfrågade jobb inom {_go['gloss_sv']} AI mindre än "
-            f"hälften så ofta som genomsnittsjobbet. I år kom de ikapp."),
+            # Swedish wording by Lydia Löthman, 4 Dec 2026.
+            f"Mer än hälften av svenskarna mellan 16 och 74 år har nu provat generativ AI och {_w_sv} av "
+            f"tio sysselsatta använder teknologin i arbetet. Trots den utbredda användningen är explicita "
+            f"krav på AI-kompetens vid rekrytering dock fortfarande ovanliga: bara en av {_one_in} "
+            f"jobbannonser innehåller ett sådant krav. Utvecklingen är särskilt intressant inom de "
+            f"traditionella kontorsyrkena. Fram till {_yprev - 1} var andelen jobbannonser med krav på "
+            f"AI-kompetens inom {_go['gloss_sv']} mindre än hälften så stor som på arbetsmarknaden i stort. "
+            f"I år har skillnaden däremot utjämnats."),
         "jobquality": L(
             "Most of the debate on AI and work is about the number of jobs, less about what the jobs "
             "are like. We look at what the jobs are like, both as employees describe them and as "
@@ -4385,7 +4390,7 @@ def brief(lang="en"):
     # drift from them; a theme without an entry falls back to the old generic labels.
     heads = {
         "review": (L("The year in four numbers", "Året i fyra siffror"),
-                   L("The office caught up", "Kontoret kom ikapp"),
+                   L("The office caught up", "Kontorsyrken kom ikapp"),
                    L("What to watch in 2027", "Det här följer vi 2027")),
         "jobquality": (L("Are AI-exposed jobs good jobs?", "Är AI-exponerade jobb bra jobb?"),
                        L("More demanding, more say, ordinary terms",
@@ -4426,10 +4431,13 @@ def brief(lang="en"):
             f"({_os_[_y1]['floor_n']} advertisements requiring AI in {_y1}), and the shares do not show "
             f"whether AI created or replaced jobs. In 2027 we will follow whether office demand keeps "
             f"rising and spreads to more occupations.",
-            f"De fyra siffrorna mäter användning, diagrammet vad arbetsgivarna kräver. Kontorsgruppen är "
-            f"liten ({_os_[_y1]['floor_n']} annonser som kräver AI {_y1}), och andelarna visar inte om AI "
-            f"har skapat eller ersatt jobb. Under 2027 följer vi om efterfrågan i kontorsyrkena fortsätter "
-            f"att öka och sprids till fler yrken."),
+            # Swedish wording by Lydia Löthman, 4 Dec 2026.
+            f"Medan de fyra siffrorna visar hur utbredd AI-användningen har blivit bland individer och "
+            f"företag visar diagrammet hur efterfrågan på AI-kompetens vid rekrytering har utvecklats. "
+            f"Ökningen inom kontorsyrkena bör dock tolkas med viss försiktighet eftersom antalet annonser "
+            f"med explicita krav på AI-kompetens fortfarande är relativt litet ({_os_[_y1]['floor_n']} under "
+            f"januari till september {_y1}). Under 2027 följer vi om sådana kompetenskrav blir allt "
+            f"vanligare inom kontorsyrkena och om vi ser en liknande utveckling inom andra yrkesgrupper."),
         "jobquality": L(
             "Both comparisons are descriptive. The exposed occupations are also more qualified, so much "
             "of the gap in working conditions reflects the kind of work rather than AI, and the 2024 "
