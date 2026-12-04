@@ -4440,8 +4440,7 @@ def brief(lang="en"):
     limits = {
         "review": L(
             f"The office group is small "
-            f"({_os_[_y1]['floor_n']} advertisements requiring AI in {_y1}), and the shares do not show "
-            f"whether AI created or replaced jobs. In 2027 we will follow whether office demand keeps "
+            f"({_os_[_y1]['floor_n']} advertisements requiring AI in {_y1}). In 2027 we will follow whether office demand keeps "
             f"rising and spreads to more occupations.",
             # Swedish wording by Lydia Löthman, 4 Dec 2026.
             f"Ökningen inom kontorsyrkena vilar på få annonser ({_os_[_y1]['floor_n']} under "
