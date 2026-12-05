@@ -2554,6 +2554,13 @@ def nordic_panel_block():
     mon = ", ".join(f"{['January','February','March','April','May','June','July','August','September','October','November','December'][int(r['month'][5:]) - 1]} {r['floor_pct']:.2f}%"
                     for r in SENO["norway_monthly"])
     pr = SENO["precision"]
+    cov = SENO["coverage"]
+    if not abs(cov["strict_reweighted_pct"] - cov["strict_raw_pct"]) < 0.05:
+        raise SystemExit("nordic_panel_block: reweighting to NAV's occupational mix moves Norway's share; 'unchanged' no longer holds. Reword.")
+    if not cov["strict_reweighted_pct"] < se["floor_ci"][0]:
+        raise SystemExit("nordic_panel_block: Norway reweighted reaches Sweden's interval; 'less often' needs qualifying. Reword.")
+    _mn = ['January','February','March','April','May','June','July','August','September','October','November','December']
+    cov_span = f"{_mn[int(cov['months'][0][5:]) - 1]} to {_mn[int(cov['months'][-1][5:]) - 1]} {cov['months'][-1][:4]}"
     return f"""<div class="grouphdr" id="sweden-norway" style="margin-top:30px">Sweden and Norway, same measure
       <span class="preview-flag">◔ New · {fmt(w['start'])} – {fmt(w['end'])}</span></div>
     <p class="secintro" style="margin-top:4px">The same measure, applied to Norwegian job ads over the same
@@ -2573,7 +2580,9 @@ def nordic_panel_block():
     intelligens" does not in Sweden. In a hand read of
     {pr['norway_read']} Norwegian matches, {pr['norway_pct']}% really ask for an AI skill, close to the Swedish
     {h(pr['sweden_pct'])}%. Unit: one row per ad, by date of publication, on both sides ({se['n']:,} Swedish and
-    {no['n']:,} Norwegian ads). IT jobs are ISCO-08 groups 25 and 351, read from SSYK in Sweden and STYRK-08 in
+    {no['n']:,} Norwegian ads). NAV's feed carries fewer engineering and ICT vacancies and more health vacancies than
+    NAV's own vacancy statistics; reweighted to NAV's occupational mix, the Norwegian share is unchanged
+    ({cov['strict_reweighted_pct']:.2f}% against {cov['strict_raw_pct']:.2f}%, {cov_span}). IT jobs are ISCO-08 groups 25 and 351, read from SSYK in Sweden and STYRK-08 in
     Norway. Norway by month: {mon}.""", "How the two countries are compared")}
     <div class="dotwrap">{nordic_panel_svg()}</div>
     <p class="psub" style="margin-top:6px">Share of job ads, %, with 95% intervals. Sweden: Platsbanken's live
