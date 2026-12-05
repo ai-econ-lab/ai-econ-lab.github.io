@@ -434,3 +434,10 @@ lede_sv: >-
   Vad data och forskning visar om artificiell intelligens och arbete: internationellt, för Sverige
   på djupet och alltmer för de nordiska länderna. Varje siffra är daterad, versionerad och har en
   angiven källa.
+
+# Sweden-Norway panel (demand module), ML 4 Dec 2026: release with the January 2027 brief.
+# While `release` is false, scripts/refresh_nordic_panel.py writes only a private preview into
+# ai-monitor (data/nav/nordic_panel_preview.yaml) and the Monitor shows nothing Norwegian: this
+# repository is public. To release: set true, run the refresh, then build.py. ML signs first.
+nordic_panel:
+  release: false

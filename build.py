@@ -8,7 +8,7 @@ engine and no third-party deps beyond PyYAML — so it runs the same on your Mac
 and in CI. Edit the YAML, run `python3 build.py`, commit, push.
 """
 from pathlib import Path
-import shutil, sys, yaml, html, re, unicodedata, hashlib, datetime, json
+import os, shutil, sys, yaml, html, re, unicodedata, hashlib, datetime, json
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
@@ -130,6 +130,13 @@ WAGES    = load("wages.yaml")
 OCCUP    = load("occupations.yaml")
 OUTIT    = load("outside_it.yaml")       # AI demand outside IT (scripts/refresh_outside_it.py, 4 Dec 2026)
 TRAIN    = load("training_offer.yaml")   # training offered in ads by DAIOE fifth (scripts/refresh_training_offer.py, 5 Dec 2026)
+# Sweden-Norway panel (scripts/refresh_nordic_panel.py; release January 2027, ML 4 Dec 2026). The yaml
+# exists only once monitor.yaml says `nordic_panel: {release: true}`; before that the block is absent,
+# unless AIEL_NORDIC_PREVIEW names the private preview file for a LOCAL build (never commit docs/ then).
+_np = DATA / "nordic_panel.yaml"
+if not _np.exists() and os.environ.get("AIEL_NORDIC_PREVIEW"):
+    _np = Path(os.environ["AIEL_NORDIC_PREVIEW"])
+SENO = yaml.safe_load(_np.read_text(encoding="utf-8")) if _np.exists() else None
 OCCTIER  = load("occupation_tiers.yaml")
 MONTHLY  = load("monthly_demand.yaml")
 # The trend is generated (scripts/refresh_trend.py) rather than typed into monitor.yaml,
@@ -2495,6 +2502,86 @@ def outside_it_block():
                next_up="quarterly, with the JobTech files")}"""
 
 
+def nordic_panel_svg():
+    """Sweden against Norway on the same AI-skill measure and the same 60 days: strict and
+    whole-text shares with 95% intervals, then the IT share of the strict hits."""
+    se, no = SENO["sweden"], SENO["norway"]
+    W, H = 900, 300
+    x0, x1 = 300, 760
+    hi = 0.5 * (int(max(se["whole_ci"][1], no["whole_ci"][1]) / 0.5) + 1)
+    X = lambda v: x0 + v / hi * (x1 - x0)
+    p = [f'<svg class="rankchart review" viewBox="0 0 {W} {H}" role="img" '
+         f'aria-label="Share of job ads naming an AI skill, Sweden and Norway, same measure, same 60 days">']
+    k = 0.0
+    while k <= hi + 1e-9:
+        p.append(f'<line class="grid" x1="{X(k):.1f}" y1="22" x2="{X(k):.1f}" y2="226"/>')
+        p.append(f'<text class="tick" x="{X(k):.1f}" y="244" text-anchor="middle" style="font-size:12px">{k:.1f}%</text>')
+        k += 0.5
+    groups = (("The role requires a named AI skill", "floor"), ("An AI skill named anywhere in the ad", "whole"))
+    y = 34
+    for label, key in groups:
+        p.append(f'<text x="12" y="{y + 4}" style="font-size:13.5px;font-weight:700">{h(label)}</text>')
+        for name, d, col in (("Sweden", se, "var(--c2)"), ("Norway", no, "var(--ink-3, #8a8f98)")):
+            y += 30
+            v, (lo, hi_) = d[f"{key}_pct"], d[f"{key}_ci"]
+            p.append(f'<text x="{x0 - 10}" y="{y + 5}" text-anchor="end" style="font-size:13px">{name}</text>')
+            p.append(f'<rect x="{x0}" y="{y - 9}" width="{X(v) - x0:.1f}" height="18" fill="{col}"/>')
+            p.append(f'<line x1="{X(lo):.1f}" y1="{y}" x2="{X(hi_):.1f}" y2="{y}" stroke="var(--ink, #222)" stroke-width="1.6"/>')
+            for e in (lo, hi_):
+                p.append(f'<line x1="{X(e):.1f}" y1="{y - 6}" x2="{X(e):.1f}" y2="{y + 6}" stroke="var(--ink, #222)" stroke-width="1.6"/>')
+            p.append(f'<text x="{X(hi_) + 8:.1f}" y="{y + 5}" style="font-size:13.5px;font-weight:700" fill="{col}">{v:.2f}%</text>')
+        y += 42
+    p.append(f'<text x="12" y="{H - 22}" style="font-size:13px">Of the ads requiring an AI skill in the role, IT jobs make up: '
+             f'<tspan font-weight="700" fill="var(--c2)">Sweden {se["it_share_pct"]:.0f}%</tspan>, '
+             f'<tspan font-weight="700" fill="var(--ink-3, #8a8f98)">Norway {no["it_share_pct"]:.0f}%</tspan></text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+def nordic_panel_block():
+    """Sweden and Norway, same measure (ML, 4 Dec 2026; released January 2027). Each phrase is
+    guarded so a new window cannot leave it stale."""
+    if not SENO:
+        return ""
+    se, no, w = SENO["sweden"], SENO["norway"], SENO["window"]
+    if not se["floor_ci"][0] > no["floor_ci"][1]:
+        raise SystemExit("nordic_panel_block: the Swedish and Norwegian intervals overlap; 'higher in Sweden' no longer holds. Reword.")
+    if not se["whole_pct"] > no["whole_pct"]:
+        raise SystemExit("nordic_panel_block: Sweden is not ahead on the whole-text count. Reword.")
+    if not se["it_share_pct"] - no["it_share_pct"] >= 15:
+        raise SystemExit("nordic_panel_block: the IT shares are within 15 points; 'far less concentrated in IT' no longer holds. Reword.")
+    fmt = lambda iso: f"{int(iso[8:]):d} {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][int(iso[5:7]) - 1]} {iso[:4]}"
+    mon = ", ".join(f"{['January','February','March','April','May','June','July','August','September','October','November','December'][int(r['month'][5:]) - 1]} {r['floor_pct']:.2f}%"
+                    for r in SENO["norway_monthly"])
+    pr = SENO["precision"]
+    return f"""<div class="grouphdr" id="sweden-norway" style="margin-top:30px">Sweden and Norway, same measure
+      <span class="preview-flag">◔ New · {fmt(w['start'])} – {fmt(w['end'])}</span></div>
+    <p class="secintro" style="margin-top:4px">The same measure, applied to Norwegian job ads over the same
+      {w['days']} days, shows AI skills asked for less often in Norway than in Sweden:
+      <b>{no['floor_pct']:.2f}%</b> of Norwegian ads require a named AI skill in the role, against
+      <b>{se['floor_pct']:.2f}%</b> in Sweden, and the two intervals do not overlap. Norwegian AI demand is also far
+      less concentrated in IT: IT jobs make up {no['it_share_pct']:.0f}% of the Norwegian AI-skill ads and
+      {se['it_share_pct']:.0f}% of the Swedish ones.</p>
+    {note("""Norway's series starts in September 2026, when we began collecting its ads, so this is a level
+    comparison over a short window and not yet a trend. Ads posted only on Finn.no, Norway's largest commercial job
+    board, are not in NAV's feed.""",
+    f"""Both countries are scored by the Monitor's frozen AI-skill definition ({h(DEF_VERSION)}). Norwegian ads come
+    from NAV's public job-ad feed (arbeidsplassen.nav.no), collected every four hours since 31 August 2026 because NAV
+    deletes an ad's text when it expires. A translation layer rewrites Norwegian AI terms (maskinlæring, dyp
+    læring, språkmodell) and section headings into the forms the Swedish definition reads; the definition itself is
+    unchanged. "Kunstig intelligens", like bare "KI" or "AI", never counts on its own, just as "artificiell
+    intelligens" does not in Sweden. In a hand read of
+    {pr['norway_read']} Norwegian matches, {pr['norway_pct']}% really ask for an AI skill, close to the Swedish
+    {h(pr['sweden_pct'])}%. Unit: one row per ad, by date of publication, on both sides ({se['n']:,} Swedish and
+    {no['n']:,} Norwegian ads). IT jobs are ISCO-08 groups 25 and 351, read from SSYK in Sweden and STYRK-08 in
+    Norway. Norway by month: {mon}.""", "How the two countries are compared")}
+    <div class="dotwrap">{nordic_panel_svg()}</div>
+    <p class="psub" style="margin-top:6px">Share of job ads, %, with 95% intervals. Sweden: Platsbanken's live
+      feed. Norway: NAV's job-ad feed. Same {w['days']} days of publication.</p>
+    {figfooter("sweden_norway.csv", f"JobTech / Platsbanken (CC0) and NAV arbeidsplassen · {DEF_VERSION} definition · {fmt(w['start'])} – {fmt(w['end'])}",
+               svg_name="sweden_norway.svg", next_up="daily, with both feeds")}"""
+
+
 def training_offer_svg():
     """Two lines on one axis: share of ads offering the hire explicit training, least against most
     AI-exposed fifth of occupations. Same drawing grammar as outside_it_svg."""
@@ -2643,6 +2730,7 @@ def demand_section(tiles, seg):
     {livewindow_block()}
     {occupations_block()}
     {outside_it_block()}
+    {nordic_panel_block()}
     {occupation_tiers_block()}
     {governance_block()}
     {vocabulary_block()}
@@ -5343,6 +5431,22 @@ def emit_data(out):
         outside_it_svg(), title="AI demand outside IT: professional office jobs against other jobs",
         source=f"{OUTIT['meta']['source']} · strict measure (the role requires a named AI skill), % of ads · IT jobs (SSYK 25, 351) left out"),
         encoding="utf-8")
+    if SENO:
+        with (d / "sweden_norway.csv").open("w", newline="", encoding="utf-8") as f:
+            w = _csv.writer(f)
+            w.writerow(["country", "period", "advertisements", "strict_pct", "strict_lo", "strict_hi",
+                        "whole_text_pct", "whole_text_lo", "whole_text_hi", "it_share_of_strict_pct", "definition"])
+            per = f"{SENO['window']['start']}/{SENO['window']['end']}"
+            for c in ("sweden", "norway"):
+                r = SENO[c]
+                w.writerow([c, per, r["n"], r["floor_pct"], *r["floor_ci"], r["whole_pct"], *r["whole_ci"],
+                            r["it_share_pct"], DEF_VERSION])
+            for r in SENO["norway_monthly"]:
+                w.writerow(["norway", r["month"], r["ads"], r["floor_pct"], "", "", r["whole_pct"], "", "", "", DEF_VERSION])
+        (d / "sweden_norway.svg").write_text(chart_standalone(
+            nordic_panel_svg(), title="AI skills in job ads: Sweden and Norway, same measure, same 60 days",
+            source=f"JobTech / Platsbanken (CC0) and NAV arbeidsplassen · {DEF_VERSION} definition · share of ads, %, 95% intervals"),
+            encoding="utf-8")
     with (d / "training_offer.csv").open("w", newline="", encoding="utf-8") as f:
         w = _csv.writer(f)
         w.writerow(["exposure_fifth", "year", "advertisements", "explicit_offer_pct", "broader_wording_pct", "partial_year"])
