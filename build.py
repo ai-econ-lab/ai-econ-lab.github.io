@@ -34,7 +34,7 @@ from labels import MAX_LABEL_CHARS, shorten  # noqa: E402
 DATA_FILES = [
     "monitor.yaml", "cross_country.yaml", "cross_country_adoption.yaml",
     "cross_country_demand.yaml", "swe_adoption.yaml", "swe_adoption_sector.yaml", "demand_by_sector.yaml",
-    "outside_it.yaml",
+    "outside_it.yaml", "training_offer.yaml",
     "nordic_adoption_size.yaml",
     "daioe_exposure.yaml",
     "entry_level_squeeze.yaml", "working_conditions.yaml", "akavia.yaml",
@@ -129,6 +129,7 @@ NEWS     = load("news.yaml")
 WAGES    = load("wages.yaml")
 OCCUP    = load("occupations.yaml")
 OUTIT    = load("outside_it.yaml")       # AI demand outside IT (scripts/refresh_outside_it.py, 4 Dec 2026)
+TRAIN    = load("training_offer.yaml")   # training offered in ads by DAIOE fifth (scripts/refresh_training_offer.py, 5 Dec 2026)
 OCCTIER  = load("occupation_tiers.yaml")
 MONTHLY  = load("monthly_demand.yaml")
 # The trend is generated (scripts/refresh_trend.py) rather than typed into monitor.yaml,
@@ -2494,6 +2495,91 @@ def outside_it_block():
                next_up="quarterly, with the JobTech files")}"""
 
 
+def training_offer_svg():
+    """Two lines on one axis: share of ads offering the hire explicit training, least against most
+    AI-exposed fifth of occupations. Same drawing grammar as outside_it_svg."""
+    lo, hi_s = TRAIN["series"]["low"], TRAIN["series"]["high"]
+    years = [r["year"] for r in lo]
+    if years != [r["year"] for r in hi_s]:
+        raise SystemExit("training_offer_svg: series cover different years")
+    W, H = 900, 262
+    x0, x1, top, bot = 74, 700, 32, 226
+    hi = 1.0 * (int(max(r["floor_pct"] for r in lo + hi_s)) + 1)
+    X = lambda y: x0 + years.index(y) / (len(years) - 1) * (x1 - x0)
+    Y = lambda v: bot - v / hi * (bot - top)
+    p = [f'<svg class="rankchart review" viewBox="0 0 {W} {H}" role="img" '
+         f'aria-label="Share of job ads offering training to the person hired, least and most AI-exposed fifth of occupations">']
+    k = 0
+    while k <= hi + 1e-9:
+        p.append(f'<line class="grid" x1="{x0}" y1="{Y(k):.1f}" x2="{x1}" y2="{Y(k):.1f}"/>')
+        p.append(f'<text class="tick" x="{x0 - 8}" y="{Y(k) + 4:.1f}" text-anchor="end" style="font-size:12px">{k:.0f}%</text>')
+        k += 1
+    for y in years:
+        if y % 3 == years[0] % 3 or y == years[-1]:
+            p.append(f'<text class="tick" x="{X(y):.1f}" y="{bot + 20:.1f}" text-anchor="middle" style="font-size:12.5px">{y}</text>')
+    for ser, col, name in ((lo, "var(--ink-3, #8a8f98)", ("Least exposed", "fifth")),
+                           (hi_s, "var(--c2)", ("Most exposed", "fifth"))):
+        pts = [(X(r["year"]), Y(r["floor_pct"]), r) for r in ser]
+        p.append(f'<polyline fill="none" stroke="{col}" stroke-width="3.2" points="'
+                 + " ".join(f"{x:.1f},{y:.1f}" for x, y, _ in pts) + '"/>')
+        for x, y, r in pts:
+            fill = "var(--paper, #fff)" if r.get("part") else col
+            p.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.4" fill="{fill}" stroke="{col}" stroke-width="2"/>')
+        lx, ly, lr = pts[-1]
+        p.append(f'<text x="{lx + 12:.1f}" y="{ly + 5:.1f}" style="font-size:14px;font-weight:700" fill="{col}">{lr["floor_pct"]:.1f}%</text>')
+        for i, part in enumerate(name):
+            p.append(f'<text x="{lx + 12:.1f}" y="{ly + 22 + 15 * i:.1f}" style="font-size:12.5px;font-weight:700" fill="{col}">{h(part)}</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+def training_offer_block():
+    """Training offered in job ads by AI exposure (ML, 5 Dec 2026). Registered and validated in
+    ai-monitor (notes/training-offer-plan_2026-12-04.md). Each claim is guarded so a new vintage
+    cannot leave it stale."""
+    m = TRAIN["meta"]; lo = {r["year"]: r for r in TRAIN["series"]["low"]}
+    hi_ = {r["year"]: r for r in TRAIN["series"]["high"]}
+    y0, yl = m["first_year"], m["last_year"]
+    yf = yl - 1 if lo[yl]["part"] else yl          # headline numbers from the last full year
+    if not all(hi_[y]["floor_pct"] < lo[y]["floor_pct"] for y in lo):
+        raise SystemExit("training_offer_block: the most exposed fifth is not below the least exposed every year. Reword.")
+    if not m["skill_ci"][1] < 0:
+        raise SystemExit("training_offer_block: the within-skill-level slope no longer excludes zero. Reword.")
+    keep = m["skill_slope_within"] / m["skill_slope_raw"]
+    if not 0.65 <= keep < 0.85:
+        raise SystemExit(f"training_offer_block: {keep:.2f} of the gradient remains within skill level, not 'about three quarters'. Reword.")
+    mo = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December"][m["last_year_months"] - 1]
+    return f"""<div class="grouphdr" id="training-offer" style="margin-top:36px">Training offered in job ads
+      <span class="preview-flag">◔ New · {y0}–{yl}</span></div>
+    <p class="secintro" style="margin-top:4px">Employers in the occupations most exposed to AI promise new hires
+      training less often. In every year since {y0}, ads in the most exposed fifth of occupations have offered the
+      person hired explicit training or an introduction less often than ads in the least exposed fifth: in {yf},
+      <b>{hi_[yf]['floor_pct']:.1f}%</b> against {lo[yf]['floor_pct']:.1f}%. Counting broader wording such as skills
+      development, the shares are {hi_[yf]['ceiling_pct']:.1f}% against {lo[yf]['ceiling_pct']:.1f}%. US job
+      postings show the same ordering (about {m['us_high']:.0f}% against {m['us_low']:.0f}%; Indeed, in the World
+      Economic Forum's Future of Jobs Report 2027). Part of the gap is skill level, since skilled jobs seldom advertise
+      training, but about three quarters of it remains when occupations are compared within the same skill group,
+      mostly in professional and clerical work.</p>
+    {note("""An ad is not the training itself: many employers train without saying so in the ad, so the levels are
+    understated, and the comparison describes what employers advertise, not what AI causes.""",
+    f"""We search every distinct advertisement for explicit offers of training to the person hired ("vi utbildar
+    dig", "betald utbildning", "du får en gedigen introduktion" and similar). In {m['precision_pct']}% of 300
+    blind-labelled matches the ad really offers training; the search finds about one offer in
+    {['', 'one', 'two', 'three', 'four', 'five', 'six'][m['recall_one_in']]}, as employers also use other words. The broader count adds wording such as
+    "kompetensutveckling". Exposure is {h(m['exposure'])}. Shares are adjusted for ad length, since longer ads
+    mention more of everything. The skill-level check compares occupations within the same SSYK major group and year
+    ({m['skill_slope_within']:+.2f} percentage points per ten exposure percentiles, 95% interval {m['skill_ci'][0]:+.2f}
+    to {m['skill_ci'][1]:+.2f}, against {m['skill_slope_raw']:+.2f} without it), retail and sales excluded as in the
+    US comparison. Years before {y0} are left out because the occupation code is missing in more than one ad in
+    seven.""", "How this is counted, and what it cannot show")}
+    <div class="dotwrap">{training_offer_svg()}</div>
+    <p class="psub" style="margin-top:6px">Share of ads offering the person hired explicit training, %. {yl} covers
+      January to {mo} (hollow points).</p>
+    {figfooter("training_offer.csv", f"{m['source']} × {m['exposure']} · length-adjusted", svg_name="training_offer.svg",
+               next_up="annually, with the JobTech year files")}"""
+
+
 def occupation_tiers_block():
     """The builder/integrator/user split cut by occupation. A compact table rather than a chart:
     three shares per row that deliberately do not sum to 100, which a stacked bar would hide."""
@@ -3062,6 +3148,7 @@ def outcomes_section(explorers):
   <div class="dotwrap">{squeeze_svg(ELS)}</div>
   <div class="dblegend"><span><i class="lo"></i>least-exposed occupations</span><span><i class="hi"></i>most-exposed occupations</span></div>
   {figfooter("entry_level_squeeze.csv", f"{em['source']} × DAIOE {em['daioe_variant']} {em['daioe_version']} · occupations weighted by SCB employment 2024 · ad records, not distinct advertisements (see the note)", svg_name="entry_level_squeeze.svg", next_up="annually, with the JobTech year files")}
+  {training_offer_block()}
   {jobquality_block()}
   {wages_block()}
   {related_research("outcomes")}
@@ -5255,6 +5342,16 @@ def emit_data(out):
     (d / "outside_it.svg").write_text(chart_standalone(
         outside_it_svg(), title="AI demand outside IT: professional office jobs against other jobs",
         source=f"{OUTIT['meta']['source']} · strict measure (the role requires a named AI skill), % of ads · IT jobs (SSYK 25, 351) left out"),
+        encoding="utf-8")
+    with (d / "training_offer.csv").open("w", newline="", encoding="utf-8") as f:
+        w = _csv.writer(f)
+        w.writerow(["exposure_fifth", "year", "advertisements", "explicit_offer_pct", "broader_wording_pct", "partial_year"])
+        for g in ("low", "high"):
+            for r in TRAIN["series"][g]:
+                w.writerow([g, r["year"], r["ads"], r["floor_pct"], r["ceiling_pct"], r["part"]])
+    (d / "training_offer.svg").write_text(chart_standalone(
+        training_offer_svg(), title="Training offered in job ads: least against most AI-exposed occupations",
+        source="Platsbanken ads × DAIOE generative AI v2023, fifths of occupations · explicit offers to the hire, % of ads, length-adjusted"),
         encoding="utf-8")
     with (d / "occupations_ai_demand.csv").open("w", newline="", encoding="utf-8") as f:
         w = _csv.writer(f)
