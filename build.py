@@ -2554,24 +2554,35 @@ def nordic_panel_block():
     mon = ", ".join(f"{['January','February','March','April','May','June','July','August','September','October','November','December'][int(r['month'][5:]) - 1]} {r['floor_pct']:.2f}%"
                     for r in SENO["norway_monthly"])
     pr = SENO["precision"]
-    cov = SENO["coverage"]
-    if not abs(cov["strict_reweighted_pct"] - cov["strict_raw_pct"]) < 0.05:
-        raise SystemExit("nordic_panel_block: reweighting to NAV's occupational mix moves Norway's share; 'unchanged' no longer holds. Reword.")
-    if not cov["strict_reweighted_pct"] < se["floor_ci"][0]:
-        raise SystemExit("nordic_panel_block: Norway reweighted reaches Sweden's interval; 'less often' needs qualifying. Reword.")
+    # Where Norway's data come from, unadjusted, with exact figures (ML, 7 Dec 2026).
+    sn, ss = SENO["selection"]["norway"], SENO["selection"]["sweden"]
+    if not sn["reach_pct"] < ss["reach_pct"]:
+        raise SystemExit("nordic_panel_block: NAV no longer reaches a smaller part of its market than Platsbanken. Reword.")
+    if not sn["public_pct_ads"] > sn["public_pct_vacancies"]:
+        raise SystemExit("nordic_panel_block: NAV's ads no longer lean public. Reword.")
     _mn = ['January','February','March','April','May','June','July','August','September','October','November','December']
-    cov_span = f"{_mn[int(cov['months'][0][5:]) - 1]} to {_mn[int(cov['months'][-1][5:]) - 1]} {cov['months'][-1][:4]}"
+    _q = lambda q: f"{['first','second','third','fourth'][int(q[-1]) - 1]} quarter of {q[:4]}"
+    _span = lambda m: f"{_mn[int(m[0][5:]) - 1]} to {_mn[int(m[1][5:]) - 1]} {m[1][:4]}"
+    _day = lambda iso: f"{int(iso[8:])} {_mn[int(iso[5:7]) - 1]} {iso[:4]}"
     return f"""<div class="grouphdr" id="sweden-norway" style="margin-top:30px">Sweden and Norway, same measure
       <span class="preview-flag">◔ New · {fmt(w['start'])} – {fmt(w['end'])}</span></div>
-    <p class="secintro" style="margin-top:4px">The same measure, applied to Norwegian job ads over the same
-      {w['days']} days, shows AI skills asked for less often in Norway than in Sweden:
-      <b>{no['floor_pct']:.2f}%</b> of Norwegian ads require a named AI skill in the role, against
+    <p class="secintro" style="margin-top:4px">We apply the same measure to job ads on the two countries' public
+      employment services, Platsbanken in Sweden and NAV in Norway, over the same {w['days']} days. Norwegian ads ask
+      for AI skills less often: <b>{no['floor_pct']:.2f}%</b> require a named AI skill in the role, against
       <b>{se['floor_pct']:.2f}%</b> in Sweden, and the two intervals do not overlap. Norwegian AI demand is also far
       less concentrated in IT: IT jobs make up {no['it_share_pct']:.0f}% of the Norwegian AI-skill ads and
       {se['it_share_pct']:.0f}% of the Swedish ones.</p>
+    <p class="occdef"><b>Where Norway's data come from.</b> NAV's job board reaches a smaller part of the Norwegian
+      labour market than Platsbanken does of the Swedish one. On {_day(sn['open_date'])} it held {sn['open_ads']:,}
+      open ads, {sn['reach_pct']:.0f}% of the {sn['vacancies']:,} vacancies Statistics Norway counted in the
+      {_q(sn['vacancies_quarter'])}; on {_day(ss['open_date'])} Platsbanken held {ss['open_ads']:,}, {ss['reach_pct']:.0f}% of
+      the {ss['vacancies']:,} Statistics Sweden counted. Of the Norwegian ads published from
+      {_span(sn['public_ads_months'])}, {sn['public_pct_ads']:.0f}% are for public-sector jobs, against
+      {sn['public_pct_vacancies']:.0f}% of Norway's vacancies. Most private-sector hiring in Norway is advertised on
+      Finn.no, which is not in NAV's feed. The Norwegian figures therefore describe ads on NAV, not all Norwegian job
+      ads.</p>
     {note("""Norway's series starts in September 2026, when we began collecting its ads, so this is a level
-    comparison over a short window and not yet a trend. Ads posted only on Finn.no, Norway's largest commercial job
-    board, are not in NAV's feed.""",
+    comparison over a short window and not yet a trend.""",
     f"""Both countries are scored by the Monitor's frozen AI-skill definition ({h(DEF_VERSION)}). Norwegian ads come
     from NAV's public job-ad feed (arbeidsplassen.nav.no), collected every four hours since 31 August 2026 because NAV
     deletes an ad's text when it expires. A translation layer rewrites Norwegian AI terms (maskinlæring, dyp
@@ -2580,13 +2591,14 @@ def nordic_panel_block():
     intelligens" does not in Sweden. In a hand read of
     {pr['norway_read']} Norwegian matches, {pr['norway_pct']}% really ask for an AI skill, close to the Swedish
     {h(pr['sweden_pct'])}%. Unit: one row per ad, by date of publication, on both sides ({se['n']:,} Swedish and
-    {no['n']:,} Norwegian ads). NAV's feed carries fewer engineering and ICT vacancies and more health vacancies than
-    NAV's own vacancy statistics; reweighted to NAV's occupational mix, the Norwegian share is unchanged
-    ({cov['strict_reweighted_pct']:.2f}% against {cov['strict_raw_pct']:.2f}%, {cov_span}). IT jobs are ISCO-08 groups 25 and 351, read from SSYK in Sweden and STYRK-08 in
-    Norway. Norway by month: {mon}.""", "How the two countries are compared")}
+    {no['n']:,} Norwegian ads). Neither country's figures are adjusted for how its job board differs from all job ads.
+    Open ads against vacancies: Statistics Norway table 14307 and Statistics Sweden table TAB6400 (lediga jobb,
+    totalt), latest quarter; public sector in Norway is central plus local government. IT jobs are ISCO-08 groups 25
+    and 351, read from SSYK in Sweden and STYRK-08 in Norway. Norway by month: {mon}.""", "How the two countries are compared")}
     <div class="dotwrap">{nordic_panel_svg()}</div>
-    <p class="psub" style="margin-top:6px">Share of job ads, %, with 95% intervals. Sweden: Platsbanken's live
-      feed. Norway: NAV's job-ad feed. Same {w['days']} days of publication.</p>
+    <p class="psub" style="margin-top:6px">Share of job ads, %, with 95% intervals. Sweden: all ads on Platsbanken.
+      Norway: all ads on NAV's job board, arbeidsplassen.nav.no, which leans towards public-sector jobs. Same
+      {w['days']} days of publication.</p>
     {figfooter("sweden_norway.csv", f"JobTech / Platsbanken (CC0) and NAV arbeidsplassen · {DEF_VERSION} definition · {fmt(w['start'])} – {fmt(w['end'])}",
                svg_name="sweden_norway.svg", next_up="daily, with both feeds")}"""
 
