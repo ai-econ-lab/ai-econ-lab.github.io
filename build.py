@@ -2556,7 +2556,7 @@ def nordic_panel_block():
     pr = SENO["precision"]
     # Where Norway's data come from, unadjusted, with exact figures (ML, 7 Dec 2026).
     sn, ss = SENO["selection"]["norway"], SENO["selection"]["sweden"]
-    if not sn["reach_pct"] < ss["reach_pct"]:
+    if not sn["reach_avg_pct"] < ss["reach_avg_pct"]:
         raise SystemExit("nordic_panel_block: NAV no longer reaches a smaller part of its market than Platsbanken. Reword.")
     if not sn["public_pct_ads"] > sn["public_pct_vacancies"]:
         raise SystemExit("nordic_panel_block: NAV's ads no longer lean public. Reword.")
@@ -2564,6 +2564,26 @@ def nordic_panel_block():
     _q = lambda q: f"{['first','second','third','fourth'][int(q[-1]) - 1]} quarter of {q[:4]}"
     _span = lambda m: f"{_mn[int(m[0][5:]) - 1]} to {_mn[int(m[1][5:]) - 1]} {m[1][:4]}"
     _day = lambda iso: f"{int(iso[8:])} {_mn[int(iso[5:7]) - 1]} {iso[:4]}"
+
+    def _months(a, b):
+        """'2026-10-01', '2026-11-30' -> 'In October and November 2026'."""
+        ms, y, m = [], int(a[:4]), int(a[5:7])
+        while (y, m) <= (int(b[:4]), int(b[5:7])):
+            ms.append((y, m)); y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+        nm = lambda t, yr: f"{_mn[t[1] - 1]}{' ' + str(t[0]) if yr else ''}"
+        cross = ms[0][0] != ms[-1][0]
+        if len(ms) == 1:
+            return f"In {nm(ms[0], True)}"
+        if len(ms) == 2:
+            return f"In {nm(ms[0], cross)} and {nm(ms[1], True)}"
+        return f"From {nm(ms[0], cross)} to {nm(ms[-1], True)}"
+    adv = ss["advertised"]
+    _adv_days = (f"from {_day(adv['days'][0])} to {_day(adv['days'][1])}" if adv['days'][0][:4] != adv['days'][1][:4]
+                 else f"from {_day(adv['days'][0])[:-5]} to {_day(adv['days'][1])}")
+    _adv_q = (_q(adv["quarters"][0]) if len(adv["quarters"]) == 1
+              else f"{_q(adv['quarters'][0])} to the {_q(adv['quarters'][-1])}")
+    _adv_pos = (f", or {adv['positions_pct_advertised']:.0f}% counting the positions each ad states (at most "
+                f"{adv['positions_cap']} per ad)" if adv.get("positions_pct_advertised") else "")
     return f"""<div class="grouphdr" id="sweden-norway" style="margin-top:30px">Sweden and Norway, same measure
       <span class="preview-flag">◔ New · {fmt(w['start'])} – {fmt(w['end'])}</span></div>
     <p class="secintro" style="margin-top:4px">We apply the same measure to job ads on the two countries' public
@@ -2573,10 +2593,10 @@ def nordic_panel_block():
       less concentrated in IT: IT jobs make up {no['it_share_pct']:.0f}% of the Norwegian AI-skill ads and
       {se['it_share_pct']:.0f}% of the Swedish ones.</p>
     <p class="occdef"><b>Where Norway's data come from.</b> NAV's job board reaches a smaller part of the Norwegian
-      labour market than Platsbanken does of the Swedish one. On {_day(sn['open_date'])} it held {sn['open_ads']:,}
-      open ads, {sn['reach_pct']:.0f}% of the {sn['vacancies']:,} vacancies Statistics Norway counted in the
-      {_q(sn['vacancies_quarter'])}; on {_day(ss['open_date'])} Platsbanken held {ss['open_ads']:,}, {ss['reach_pct']:.0f}% of
-      the {ss['vacancies']:,} Statistics Sweden counted. Of the Norwegian ads published from
+      labour market than Platsbanken does of the Swedish one. {_months(*SENO['selection']['avg_days'])} it held on
+      average {sn['open_ads_avg']:,} open ads a day, {sn['reach_avg_pct']:.0f}% of the {sn['vacancies']:,} vacancies
+      Statistics Norway counted in the {_q(sn['vacancies_quarter'])} (the latest published); Platsbanken held
+      {ss['open_ads_avg']:,}, {ss['reach_avg_pct']:.0f}% of the {ss['vacancies']:,} Statistics Sweden counted. Of the Norwegian ads published from
       {_span(sn['public_ads_months'])}, {sn['public_pct_ads']:.0f}% are for public-sector jobs, against
       {sn['public_pct_vacancies']:.0f}% of Norway's vacancies. Most private-sector hiring in Norway is advertised on
       Finn.no, which is not in NAV's feed. The Norwegian figures therefore describe ads on NAV, not all Norwegian job
@@ -2592,8 +2612,11 @@ def nordic_panel_block():
     {pr['norway_read']} Norwegian matches, {pr['norway_pct']}% really ask for an AI skill, close to the Swedish
     {h(pr['sweden_pct'])}%. Unit: one row per ad, by date of publication, on both sides ({se['n']:,} Swedish and
     {no['n']:,} Norwegian ads). Neither country's figures are adjusted for how its job board differs from all job ads.
-    Open ads against vacancies: Statistics Norway table 14307 and Statistics Sweden table TAB6400 (lediga jobb,
-    totalt), latest quarter; public sector in Norway is central plus local government. IT jobs are ISCO-08 groups 25
+    Not every vacancy is advertised. In Sweden {adv['advertised_pct']:.0f}% are (Statistics Sweden, {_adv_q}), and
+    {_adv_days} Platsbanken's open ads equalled {adv['ads_pct_advertised']:.0f}% of them{_adv_pos}. Statistics
+    Norway does not report which vacancies are advertised. Ads count as open from publication until they are taken
+    down. Vacancies: Statistics Norway table 14307 and Statistics Sweden table TAB6400; public sector in Norway is
+    central plus local government. IT jobs are ISCO-08 groups 25
     and 351, read from SSYK in Sweden and STYRK-08 in Norway. Norway by month: {mon}.""", "How the two countries are compared")}
     <div class="dotwrap">{nordic_panel_svg()}</div>
     <p class="psub" style="margin-top:6px">Share of job ads, %, with 95% intervals. Sweden: all ads on Platsbanken.
