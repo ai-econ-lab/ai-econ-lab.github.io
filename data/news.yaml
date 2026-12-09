@@ -26,6 +26,9 @@ years:
       # the 12th, so the site's own record of the launch may not post-date the announcement of it.
       # "Published" rather than "went out", because that is true of the brief on the site whether
       # or not the Substack issue has been mailed.
+      - date: "Dec 8"
+        text: 'The Stockholm Chamber of Commerce built its report "Vår intelligenta huvudstad" on the lab''s DAIOE measure: it ranks 423 occupations by exposure to generative AI (DAIOE 2025, version 1.1.0) and weights them by Statistics Sweden employment for 2024. In Stockholm County, 39 percent of employees work in the most exposed quarter of occupations, against 25 percent in the rest of Sweden. As the report stresses, exposure shows where AI can change the work, not how many jobs will go. Svenska Dagbladet and several other outlets covered the report.'
+        links: [{label: "Report", url: "https://stockholmshandelskammare.se/rapporter/var-intelligenta-huvudstad/"}, {label: "Svenska Dagbladet", url: "https://www.svd.se/a/3B9gov/jobben-som-paverkas-mest-av-ai-hogavlonade-yrken-mest-utsatta"}, {label: "DAIOE 2025 (DOI)", url: "https://doi.org/10.5281/zenodo.22551410"}]
       - date: "Nov 13"
         text: 'Kyvik-Nordås co-authored chapter 2, "AI Adoption in the Asia-Pacific: Pathways to Economic Opportunities" (with Younas and Zeng), of the Pacific Economic Cooperation Council''s <a href="https://www.pecc.org/pecc/208-publications/1029-state-of-the-region-2026-2027">State of the Region 2026-2027</a>, released today.'
       - date: "Oct 15"
