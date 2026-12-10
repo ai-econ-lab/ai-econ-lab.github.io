@@ -42,6 +42,7 @@ DATA_FILES = [
     "occupations.yaml", "occupation_tiers.yaml", "barriers.yaml",
     "monthly_demand.yaml", "job_quality.yaml", "governance.yaml",
     "vocabulary.yaml", "capability.yaml", "employment_exposure.yaml",
+    "yrkesbarometer_x_daioe.yaml",
 ]
 
 def data_updated():
@@ -146,6 +147,7 @@ SAMEM    = load("washing_samemonths.yaml")   # Jan-Jun vs same months a year ear
 
 JOBQ     = load("job_quality.yaml")
 EMPEXP   = load("employment_exposure.yaml")
+YBX      = load("yrkesbarometer_x_daioe.yaml")   # Arbetsförmedlingen's assessments by exposure (ML, 9 Dec 2026)
 GOV      = load("governance.yaml")
 VOCAB    = load("vocabulary.yaml")
 BARRIERS = load("barriers.yaml")
@@ -3237,6 +3239,8 @@ def outcomes_section(explorers):
 
   {empexp_block()}
 
+  {ybx_block()}
+
   {working_conditions_block()}
 
   {akavia_outcomes_block()}
@@ -3411,6 +3415,84 @@ def empexp_block():
           f"fastest-rising and fastest-declining occupations will be added with the second clean year.",
           cls="psub", style="margin:8px 0 0", label="Why the window starts in 2023")}
   {figfooter("employment_exposure.csv", f"SCB occupation register (YREG50BAS, SSYK 2012 4-digit), occupations with {m['min_employed']}+ employed, employment-weighted × {m['exposure']}", svg_name="employment_exposure.svg", next_up="SCB occupation register for 2025 (2027)")}
+"""
+
+
+YBX_IND = (("large", "Large job opportunities"), ("shortage", "Shortage of applicants"),
+           ("rise", "Demand expected to rise (5 years)"))
+YBX_COL = {"low": "var(--c1)", "mid": "var(--c3)", "top": "var(--c2)"}
+
+
+def ybx_svg(d):
+    """Grouped horizontal bars: three Arbetsförmedlingen indicators x three DAIOE exposure bands, each bar the
+    share of employees (0-100). Bands ordered least to most exposed inside each indicator; value at the bar end."""
+    bands = d["bands"]
+    W, H = 640, 336
+    x0, x1, top = 210, 600, 44
+    gh, bh = 84, 20                                     # group height, bar height
+    X = lambda v: x0 + v / 100 * (x1 - x0)
+    p = [f'<svg class="rankchart ybx" viewBox="0 0 {W} {H}" role="img" aria-label="Share of employees in '
+         f'occupations Arbetsförmedlingen rates as having large job opportunities, a shortage of applicants, or '
+         f'rising demand, by AI-exposure band, {h(d["meta"]["round_name"])}">']
+    # Legend on top, in fixed slots, so it never meets the axis.
+    for b, lx in zip(bands, (20, 200, 350)):
+        p.append(f'<rect x="{lx}" y="8" width="11" height="11" fill="{YBX_COL[b["key"]]}" fill-opacity=".85"/>')
+        p.append(f'<text class="tick" x="{lx+16}" y="17" text-anchor="start">{h(b["label"])}</text>')
+    bot = top + 3 * gh - 10
+    for t in (0, 25, 50, 75, 100):
+        p.append(f'<line class="grid" x1="{X(t):.1f}" y1="{top-6}" x2="{X(t):.1f}" y2="{bot}"/>')
+        p.append(f'<text class="tick" x="{X(t):.1f}" y="{bot + 16}" text-anchor="middle">{t}%</text>')
+    for gi, (key, lab) in enumerate(YBX_IND):
+        gy = top + gi * gh
+        p.append(f'<text class="tick" x="{x0-10}" y="{gy + 1.5*bh + 4:.1f}" text-anchor="end" '
+                 f'style="font-weight:600">{h(lab)}</text>')
+        for bi, b in enumerate(bands):
+            y = gy + bi * (bh + 2)
+            v = b[key]
+            p.append(f'<rect x="{x0}" y="{y}" width="{X(v)-x0:.1f}" height="{bh}" fill="{YBX_COL[b["key"]]}" '
+                     f'fill-opacity=".85"/>')
+            p.append(f'<text class="tick" x="{X(v)+5:.1f}" y="{y + bh/2 + 4:.1f}" text-anchor="start">{v:.0f}%</text>')
+    p.append(f'<text class="tick" x="{(x0+x1)/2:.0f}" y="{bot + 38}" text-anchor="middle">Share of employees in '
+             f'each AI-exposure band (DAIOE)</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+def ybx_block():
+    """Outcomes: Arbetsförmedlingen's occupation assessments beside AI exposure, per employee (ML, 9 Dec 2026).
+    Every number is read from data/yrkesbarometer_x_daioe.yaml, never typed in. Exposure is not an effect, and
+    AF's own texts name no AI: the paragraph says both."""
+    m = YBX["meta"]
+    B = {b["key"]: b for b in YBX["bands"]}
+    lo, tp = B["low"], B["top"]
+    pc = lambda x: f"{x:.0f}%"
+    reg = ", ".join(f'{r["rise_pct"]:.0f}% in {r["round"]}' for r in YBX["regime"])
+    return f"""<div class="grouphdr" id="af-assessments" style="margin-top:36px">The Employment Service's assessments by AI exposure</div>
+  <p class="secintro" style="margin-top:4px">Twice a year Arbetsförmedlingen, the Swedish public employment
+    service, rates each occupation: how large the job opportunities are, whether employers face a shortage of
+    applicants, and whether demand will rise over the next five years. Its assessments do not mention AI. Set
+    beside AI exposure, the {h(m['round_name'])} round is less favourable to the most exposed occupations:
+    {pc(tp['large'])} of employees in the most exposed quarter work in occupations rated as having large job
+    opportunities, against {pc(lo['large'])} in the least exposed half, and {pc(tp['rise'])} against
+    {pc(lo['rise'])} are in occupations where demand is expected to rise. This compares two independent
+    assessments; it is not an estimate of AI's effect. Arbetsförmedlingen's ratings follow the business cycle and
+    population change, and it publishes its reasons occupation by occupation.</p>
+  <div class="dotwrap">{ybx_svg(YBX)}</div>
+  {folded(f"The levels move a lot between rounds.[[note]] Arbetsförmedlingen states that its rounds cannot be "
+          f"compared over time, and the share of assessed occupations with demand expected to rise shows why: "
+          f"{reg}. Read the gaps between exposure bands within one round, not changes across rounds. In "
+          f"{h(m['prev_round_name'])} the most exposed quarter also trailed on large job opportunities "
+          f"({pc(B['top']['prev_large'])} against {pc(B['low']['prev_large'])}) and on rising demand "
+          f"({pc(B['top']['prev_rise'])} against {pc(B['low']['prev_rise'])}), but had more occupations in "
+          f"shortage ({pc(B['top']['prev_shortage'])} against {pc(B['low']['prev_shortage'])}), so the shortage "
+          f"gap is not stable. Counting each of Arbetsförmedlingen's occupations once instead of each employee "
+          f"gives the same picture for large job opportunities and rising demand. The share in occupations with "
+          f"small job opportunities ({pc(tp['small'])} against {pc(lo['small'])}) differs between bands only on "
+          f"that count, so it is not shown. {m['af_assessed']} of Arbetsförmedlingen's {m['af_occupations']} "
+          f"occupations carry an assessment, covering {m['employees_covered']/1e6:.1f} of "
+          f"{m['employees_total']/1e6:.1f} million employees.",
+          cls="psub", style="margin:8px 0 0", label="How the assessments move between rounds")}
+  {figfooter("yrkesbarometer_x_daioe.csv", f"Arbetsförmedlingen, Yrkesbarometern, round {m['round']} ({m['round_name']}); employees: SCB YREG50BAS 2024; exposure: {m['ruler']}", svg_name="yrkesbarometer_x_daioe.svg", next_up="Yrkesbarometern, next round (June 2027)")}
 """
 
 
@@ -5454,6 +5536,16 @@ def emit_data(out):
     (d / "employment_exposure.svg").write_text(chart_standalone(empexp_svg(EMPEXP),
         f"Employment growth {EMPEXP['meta']['window']} by AI exposure, Sweden",
         f"SCB YREG50BAS x {EMPEXP['meta']['exposure']} · AI-Econ Lab"), encoding="utf-8")
+    with (d / "yrkesbarometer_x_daioe.csv").open("w", newline="", encoding="utf-8") as f:
+        w = _csv.writer(f)
+        w.writerow(["round", "exposure_band", "employees", "af_occupations", "large_job_opportunities_pct",
+                    "shortage_pct", "demand_to_rise_pct", "small_job_opportunities_pct"])
+        for r in YBX["bands"]:
+            w.writerow([YBX["meta"]["round"], r["label"], r["employees"], r["af_occupations"], r["large"],
+                        r["shortage"], r["rise"], r["small"]])
+    (d / "yrkesbarometer_x_daioe.svg").write_text(chart_standalone(ybx_svg(YBX),
+        f"Arbetsförmedlingen's assessments by AI exposure, {YBX['meta']['round_name']}, share of employees",
+        f"Arbetsförmedlingen, Yrkesbarometern {YBX['meta']['round']} x DAIOE · AI-Econ Lab"), encoding="utf-8")
     with (d / "occupation_tiers.csv").open("w", newline="", encoding="utf-8") as f:
         w = _csv.writer(f)
         # occupation is the official title, always in full: a data file has no width to run
