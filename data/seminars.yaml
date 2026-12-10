@@ -68,7 +68,8 @@ seasons:
       - {date: "2027-03-12", speaker: "Oliver Schlenker", affil: "ifo Institute · IAB", title: "TBD",
          links: [{label: "Speaker", url: "https://www.ifo.de/schlenker-o"}]}
       - {date: "2027-04-09", speaker: "TBD", affil: "", title: "TBD", links: []}
-      - {date: "2027-05-14", speaker: "TBD", affil: "", title: "TBD", links: []}
+      # Booked by email 10 Dec 2026; title and abstract to follow (AI in social services, R&R at the JPE).
+      - {date: "2027-05-14", speaker: "Marie-Pascale Grimon", affil: "SOFI, Stockholm University", title: "TBD", links: []}
   - name: "2025 / 2026"
     seminars:
       - {date: "2026-05-08", speaker: "Tomáš Oleš", affil: "University of Economics, Bratislava", title: "TBD",
