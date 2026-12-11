@@ -15,6 +15,18 @@ bands:
   - {key: low, label: "Least exposed half", employees: 2041062, af_occupations: 110, large: 59.3, shortage: 34.0, rise: 43.5, small: 25.0, large_occ: 61.8, shortage_occ: 44.5, rise_occ: 45.5, small_occ: 15.5, prev_large: 53.8, prev_shortage: 24.9, prev_rise: 92.8}
   - {key: mid, label: "Next quarter", employees: 832120, af_occupations: 59, large: 28.7, shortage: 24.1, rise: 22.6, small: 23.3, large_occ: 30.5, shortage_occ: 20.3, rise_occ: 39.0, small_occ: 15.3, prev_large: 32.4, prev_shortage: 26.4, prev_rise: 67.2}
   - {key: top, label: "Most exposed quarter", employees: 1002364, af_occupations: 51, large: 19.3, shortage: 19.2, rise: 10.5, small: 25.1, large_occ: 17.6, shortage_occ: 15.7, rise_occ: 15.7, small_occ: 25.5, prev_large: 39.0, prev_shortage: 39.0, prev_rise: 62.8}
+fifths:
+  - {fifth: 1, large: 61.6451, medium: 13.4624, small: 24.8925, rise: 34.1528, unchanged: 52.8823, fall: 12.9649, af_occupations: 55, employees: 774991}
+  - {fifth: 2, large: 76.4177, medium: 11.3536, small: 12.2287, rise: 70.802, unchanged: 28.9793, fall: 0.2187, af_occupations: 40, employees: 850435}
+  - {fifth: 3, large: 24.4453, medium: 33.194, small: 42.3607, rise: 23.6503, unchanged: 76.3497, fall: 0.0, af_occupations: 49, employees: 760292}
+  - {fifth: 4, large: 31.5421, medium: 52.043, small: 16.4149, rise: 7.9146, unchanged: 68.1707, fall: 23.9147, af_occupations: 39, employees: 678509}
+  - {fifth: 5, large: 14.0201, medium: 58.2085, small: 27.7713, rise: 9.9664, unchanged: 90.0336, fall: 0.0, af_occupations: 39, employees: 811319}
+prev_fifths:
+  - {fifth: 1, large: 58.7752, medium: 25.695, small: 15.5298, rise: 100.0, unchanged: 0.0, fall: 0.0, af_occupations: 56, employees: 799909}
+  - {fifth: 2, large: 69.0242, medium: 19.5823, small: 11.3935, rise: 93.9401, unchanged: 6.0599, fall: 0.0, af_occupations: 40, employees: 848050}
+  - {fifth: 3, large: 21.1626, medium: 19.6511, small: 59.1863, rise: 81.8908, unchanged: 4.8919, fall: 13.2173, af_occupations: 41, employees: 772293}
+  - {fifth: 4, large: 42.5461, medium: 46.5539, small: 10.9, rise: 44.5562, unchanged: 18.3342, fall: 37.1096, af_occupations: 33, employees: 659433}
+  - {fifth: 5, large: 32.838, medium: 43.6257, small: 23.5363, rise: 71.1515, unchanged: 28.8485, fall: 0.0, af_occupations: 36, employees: 792797}
 regime:
   - {round: "2024-1", assessed: 158, rise_pct: 15.8}
   - {round: "2024-2", assessed: 171, rise_pct: 17.0}

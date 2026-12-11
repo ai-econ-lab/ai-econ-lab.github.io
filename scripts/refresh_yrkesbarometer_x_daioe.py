@@ -9,9 +9,12 @@ expected to rise over five years, in three bands of generative-AI exposure. Laun
 function (ML, 9 Dec), counted per employee (ML, 9 Dec). Computed in the ai-monitor repo by
 demo/yrkesbarometer-x-daioe/build.py (latest round and the round before); this script only transcribes it.
 
-WHY THESE THREE INDICATORS. "Small job opportunities" is computed too but not shown: its gap between exposure
-bands is not robust to counting per AF occupation instead of per employee. Shortage is shown but its direction
-changed between June and December 2026, which the note under the chart says. DO NOT hand-edit the yaml.
+WHAT THE CHART SHOWS (ML, 11 Dec 2026). Fifths of the employment ruler, with all three of AF's levels for job
+opportunities (large, medium, small) and five-year demand (rise, unchanged, fall), because the gradient is not
+smooth and the most exposed fifth is mostly rated medium. Shortage of applicants is no longer charted: its gap
+between exposure bands reversed between June and December 2026, which the note under the chart says. The three
+bands stay in the yaml for the methods text and the live book. Shares are carried at full precision and rounded
+once, at print (a 13.46 stored as 13.5 printed as 14 in the preview). DO NOT hand-edit the yaml.
 Refresh each June and December when AF publishes a new round: run build.py for it in ai-monitor, set LATEST and
 PREV below, run this, rebuild.
 """
@@ -58,14 +61,23 @@ def main() -> None:
                  f'rise: {b["oka_emp"]}, small: {b["sma_emp"]}, large_occ: {b["stora_occ"]}, '
                  f'shortage_occ: {b["brist_occ"]}, rise_occ: {b["oka_occ"]}, small_occ: {b["sma_occ"]}, '
                  f'prev_large: {p["stora_emp"]}, prev_shortage: {p["brist_emp"]}, prev_rise: {p["oka_emp"]}}}')
+    for name, tag in (("fifths", LATEST), ("prev_fifths", PREV)):
+        with (SRC / f"fifths_{tag}.csv").open(encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        L.append(f"{name}:")
+        for r in rows:
+            v = lambda k: round(float(r[k]), 4)
+            L.append(f'  - {{fifth: {r["fifth"]}, large: {v("jm_stora")}, medium: {v("jm_medelstora")}, '
+                     f'small: {v("jm_små")}, rise: {v("pg_öka")}, unchanged: {v("pg_vara oförändrad")}, '
+                     f'fall: {v("pg_minska")}, af_occupations: {r["af_occupations"]}, employees: {r["employees"]}}}')
     L.append("regime:")
     for r in regime:
         L.append(f'  - {{round: "{r["omgang"]}", assessed: {r["assessed"]}, rise_pct: {r["oka_pct"]}}}')
     OUT.write_text("\n".join(L) + "\n", encoding="utf-8")
     yaml.safe_load(OUT.read_text(encoding="utf-8"))              # refuse to leave a broken file
-    t, lo = cur["bands"]["top"], cur["bands"]["low"]
-    print(f"wrote {OUT.name}: {cur['round']}, large {t['stora_emp']} vs {lo['stora_emp']}, "
-          f"rise {t['oka_emp']} vs {lo['oka_emp']}")
+    f5, f1 = cur["fifths"]["5"], cur["fifths"]["1"]
+    print(f"wrote {OUT.name}: {cur['round']}, large (most vs least exposed fifth) {f5['jm_stora']} vs "
+          f"{f1['jm_stora']}, rise {f5['pg_öka']} vs {f1['pg_öka']}")
 
 
 if __name__ == "__main__":

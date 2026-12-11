@@ -137,8 +137,8 @@ datasets:
         We take the national assessment of each occupation (job opportunities, recruitment situation, five-year
         outlook) and place it on the Monitor's exposure scale: each occupation's SSYK 2012 codes carry their 2024
         employment (SCB YREG50BAS), and a code that several assessed occupations share is split equally between
-        them. The result is the share of employees, not of occupations, in each exposure band. Counting each
-        occupation once is kept as a check.
+        them. The result is the share of employees, not of occupations, in each of five equal groups of employees
+        ranked by exposure. Counting each occupation once, in three exposure bands, is kept as a check.
       limits: >-
         The assessments say nothing about AI and are driven by the business cycle and population change. The
         five-year outlook compares employment growth with growth of the working-age population, so a rising
