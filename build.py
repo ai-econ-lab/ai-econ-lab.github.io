@@ -42,6 +42,7 @@ DATA_FILES = [
     "occupations.yaml", "occupation_tiers.yaml", "barriers.yaml",
     "monthly_demand.yaml", "job_quality.yaml", "governance.yaml",
     "vocabulary.yaml", "capability.yaml", "employment_exposure.yaml",
+    "yrkesbarometer_x_daioe.yaml",
 ]
 
 def data_updated():
@@ -146,6 +147,7 @@ SAMEM    = load("washing_samemonths.yaml")   # Jan-Jun vs same months a year ear
 
 JOBQ     = load("job_quality.yaml")
 EMPEXP   = load("employment_exposure.yaml")
+YBX      = load("yrkesbarometer_x_daioe.yaml")   # Arbetsförmedlingen's assessments by exposure (ML, 9 Dec 2026)
 GOV      = load("governance.yaml")
 VOCAB    = load("vocabulary.yaml")
 BARRIERS = load("barriers.yaml")
@@ -3237,6 +3239,8 @@ def outcomes_section(explorers):
 
   {empexp_block()}
 
+  {ybx_block()}
+
   {working_conditions_block()}
 
   {akavia_outcomes_block()}
@@ -3411,6 +3415,96 @@ def empexp_block():
           f"fastest-rising and fastest-declining occupations will be added with the second clean year.",
           cls="psub", style="margin:8px 0 0", label="Why the window starts in 2023")}
   {figfooter("employment_exposure.csv", f"SCB occupation register (YREG50BAS, SSYK 2012 4-digit), occupations with {m['min_employed']}+ employed, employment-weighted × {m['exposure']}", svg_name="employment_exposure.svg", next_up="SCB occupation register for 2025 (2027)")}
+"""
+
+
+YBX_PANELS = (("Job opportunities", (("large", "Large"), ("medium", "Medium"), ("small", "Small"))),
+              ("Demand over the next five years", (("rise", "Rise"), ("unchanged", "Unchanged"), ("fall", "Fall"))))
+YBX_ROWS = ("Least exposed fifth", "Second fifth", "Middle fifth", "Fourth fifth", "Most exposed fifth")
+# Favourable, neutral, unfavourable: the same three tones in both panels and in the live book's Figur 24.
+YBX_SEG = (("var(--c1)", "#ffffff"), ("var(--border-2,#cfd8e1)", "var(--ink,#161d2b)"), ("var(--c2)", "var(--ink,#161d2b)"))
+YBX_LABCOL = ("var(--c1)", "var(--muted,#65717f)", "var(--c2)")
+# Which occupations drive the uneven rows. Editorial and round-specific, so keyed by round: a new round draws no
+# notes until someone has read it (the build does not guess). Panel index, fifth -> lines.
+YBX_NOTES = {"2026-2": {(0, 2): ("care work",), (0, 3): ("warehouse,", "retail,", "childcare"),
+                        (1, 1): ("machine", "operators"), (1, 4): ("teachers",)}}
+
+
+def ybx_svg(d):
+    """Two panels of 100 per cent stacked bars (ML, 11 Dec 2026): Arbetsförmedlingen's job-opportunity and five-year
+    demand levels, as shares of employees, in five equal groups of employees ranked by DAIOE exposure. Direct
+    category labels above the first bar replace a legend; every segment of 7 per cent or more carries its value,
+    rounded once from the full-precision yaml. Text is 12 px or more at the 640-px width (roast, 11 Dec)."""
+    F = d["fifths"]
+    notes = YBX_NOTES.get(d["meta"]["round"], {})
+    W = 640
+    x0, x1 = 168, 540
+    X = lambda v: v / 100 * (x1 - x0)
+    bh, step = 26, 36
+    ph = 44 + 5 * step + 22                       # panel: title, category labels, five bars, gap
+    H = 2 * ph
+    p = [f'<svg class="rankchart ybx" viewBox="0 0 {W} {H}" role="img" aria-label="Share of employees by '
+         f'Arbetsförmedlingen&#39;s assessment of their occupation&#39;s job opportunities and five-year demand, in '
+         f'five equal groups of employees ranked by generative-AI exposure, {h(d["meta"]["round_name"])}">']
+    for k, (title, cats) in enumerate(YBX_PANELS):
+        top = k * ph
+        p.append(f'<text x="0" y="{top + 16}" style="font-size:13.5px;font-weight:700;fill:var(--ink,#161d2b)">{h(title)}</text>')
+        for i, r in enumerate(F):
+            y = top + 44 + i * step
+            p.append(f'<text x="{x0 - 10}" y="{y + 11}" text-anchor="end" style="font-size:12.5px;fill:var(--ink-2,#3a4657)">{YBX_ROWS[i]}</text>')
+            p.append(f'<text x="{x0 - 10}" y="{y + 25}" text-anchor="end" style="font-size:11px;fill:var(--muted,#65717f)">{r["af_occupations"]} occupations</text>')
+            left = 0.0
+            for j, (key, lab) in enumerate(cats):
+                v = float(r[key])
+                fill, ink = YBX_SEG[j]
+                if v > 0:
+                    p.append(f'<rect x="{x0 + X(left):.1f}" y="{y}" width="{X(v):.1f}" height="{bh}" fill="{fill}" '
+                             f'stroke="var(--bg,#ffffff)" stroke-width="1"/>')
+                if v >= 7:
+                    p.append(f'<text x="{x0 + X(left + v / 2):.1f}" y="{y + bh / 2 + 4.5:.1f}" text-anchor="middle" '
+                             f'style="font-size:12.5px;fill:{ink}">{v:.0f}</text>')
+                if i == 0:
+                    p.append(f'<text x="{x0 + X(left + v / 2):.1f}" y="{top + 37}" text-anchor="middle" '
+                             f'style="font-size:12.5px;font-weight:700;fill:{YBX_LABCOL[j]}">{lab}</text>')
+                left += v
+            for li, line in enumerate(notes.get((k, i + 1), ())):
+                n = len(notes[(k, i + 1)])
+                p.append(f'<text x="{x1 + 8}" y="{y + bh / 2 + 4.5 + (li - (n - 1) / 2) * 13:.1f}" '
+                         f'style="font-size:11.5px;font-style:italic;fill:var(--muted,#65717f)">{h(line)}</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+def ybx_block():
+    """Outcomes: Arbetsförmedlingen's occupation assessments beside AI exposure, per employee (ML, 9 and 11 Dec 2026).
+    Every number is read from data/yrkesbarometer_x_daioe.yaml, never typed in, and rounded once, here. Exposure is
+    not an effect, and AF's own texts name no AI: the paragraph says both. The header carries the finding (roast)."""
+    m = YBX["meta"]
+    F = {r["fifth"]: r for r in YBX["fifths"]}
+    P = {r["fifth"]: r for r in YBX["prev_fifths"]}
+    pc = lambda x: f"{x:.0f}%"
+    reg = ", ".join(f'{r["rise_pct"]:.0f}% in {r["round"]}' for r in YBX["regime"])
+    return f"""<div class="grouphdr" id="af-assessments" style="margin-top:36px">Most AI-exposed jobs: rated medium, rarely large</div>
+  <p class="secintro" style="margin-top:4px">Twice a year Arbetsförmedlingen, the Swedish public employment
+    service, rates each occupation's job opportunities and whether demand for it will rise over the next five years.
+    Its assessments do not mention AI. In the {h(m['round_name'])} round, {pc(F[5]['large'])} of employees in the most
+    exposed fifth work in occupations rated as having large job opportunities, against {pc(F[1]['large'])} in the
+    least exposed fifth, and most of them ({pc(F[5]['medium'])}) are in occupations rated medium. The pattern is not a
+    smooth slope. The second fifth, led by care work, has the best outlook, and the middle fifth, with warehouse,
+    retail and childcare jobs, has the largest share in occupations rated small ({pc(F[3]['small'])}). This compares
+    two independent assessments; it is not an estimate of AI's effect.</p>
+  <div class="dotwrap">{ybx_svg(YBX)}</div>
+  {folded(f"Arbetsförmedlingen states that its rounds cannot be compared over time.[[note]] The share of assessed "
+          f"occupations with demand expected to rise shows why: {reg}. Read the differences between groups within "
+          f"one round. In {h(m['prev_round_name'])} the job-opportunity pattern was the same: {pc(P[5]['large'])} of "
+          f"employees in the most exposed fifth were in occupations rated large, against {pc(P[1]['large'])} in the "
+          f"least exposed fifth, with the middle fifth again most often rated small ({pc(P[3]['small'])}). Shortage "
+          f"of applicants is not shown, because its gap between exposure groups reversed between "
+          f"{h(m['prev_round_name'])} and {h(m['round_name'])}. Each group holds a fifth of all employees on the "
+          f"exposure ruler; {m['af_assessed']} of Arbetsförmedlingen's {m['af_occupations']} occupations carry an "
+          f"assessment, covering {m['employees_covered']/1e6:.1f} of {m['employees_total']/1e6:.1f} million employees.",
+          cls="psub", style="margin:8px 0 0", label="How the assessments move between rounds")}
+  {figfooter("yrkesbarometer_x_daioe.csv", f"Arbetsförmedlingen, Yrkesbarometern, round {m['round']} ({m['round_name']}); employees: SCB YREG50BAS 2024; exposure: {m['ruler']}", svg_name="yrkesbarometer_x_daioe.svg", next_up="Yrkesbarometern, next round (June 2027)")}
 """
 
 
@@ -5454,6 +5548,17 @@ def emit_data(out):
     (d / "employment_exposure.svg").write_text(chart_standalone(empexp_svg(EMPEXP),
         f"Employment growth {EMPEXP['meta']['window']} by AI exposure, Sweden",
         f"SCB YREG50BAS x {EMPEXP['meta']['exposure']} · AI-Econ Lab"), encoding="utf-8")
+    with (d / "yrkesbarometer_x_daioe.csv").open("w", newline="", encoding="utf-8") as f:
+        w = _csv.writer(f)
+        w.writerow(["round", "exposure_group", "af_occupations", "employees", "job_opportunities_large_pct",
+                    "job_opportunities_medium_pct", "job_opportunities_small_pct", "demand_rise_pct",
+                    "demand_unchanged_pct", "demand_fall_pct"])
+        for r in YBX["fifths"]:
+            w.writerow([YBX["meta"]["round"], YBX_ROWS[r["fifth"] - 1], r["af_occupations"], r["employees"],
+                        *(round(r[k], 1) for k in ("large", "medium", "small", "rise", "unchanged", "fall"))])
+    (d / "yrkesbarometer_x_daioe.svg").write_text(chart_standalone(ybx_svg(YBX),
+        f"Arbetsförmedlingen's assessments by AI exposure (fifths of employees), {YBX['meta']['round_name']}",
+        f"Arbetsförmedlingen, Yrkesbarometern {YBX['meta']['round']} x DAIOE · AI-Econ Lab"), encoding="utf-8")
     with (d / "occupation_tiers.csv").open("w", newline="", encoding="utf-8") as f:
         w = _csv.writer(f)
         # occupation is the official title, always in full: a data file has no width to run

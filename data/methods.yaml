@@ -131,6 +131,21 @@ datasets:
         published population is enterprises with ten or more employees, so the headline is a
         ten-plus figure; SCB surveys smaller firms too and we show that ladder where it exists.
       check: "ec.europa.eu and scb.se both publish the tables; our extraction scripts are in the repository."
+    - name: "The Employment Service's occupation assessments (Yrkesbarometern)"
+      origin: "Arbetsförmedlingen, Yrkesbarometern, published each June and December. Public."
+      processing: >-
+        We take the national assessment of each occupation (job opportunities, recruitment situation, five-year
+        outlook) and place it on the Monitor's exposure scale: each occupation's SSYK 2012 codes carry their 2024
+        employment (SCB YREG50BAS), and a code that several assessed occupations share is split equally between
+        them. The result is the share of employees, not of occupations, in each of five equal groups of employees
+        ranked by exposure. Counting each occupation once, in three exposure bands, is kept as a check.
+      limits: >-
+        The assessments say nothing about AI and are driven by the business cycle and population change. The
+        five-year outlook compares employment growth with growth of the working-age population, so a rising
+        outlook is not a promise of more jobs. Arbetsförmedlingen states that its rounds cannot be compared over
+        time, and the level of the outlook has moved by tens of points between rounds, so only the gaps within one
+        round are read. Fewer than half of its occupations carry an assessment.
+      check: "Arbetsförmedlingen publishes every round as a spreadsheet; our matching script and its output are in the repository, and the chart's CSV is beside it."
     - name: "AI exposure of occupations (DAIOE)"
       origin: "Ours, weighted to employment with the EU Labour Force Survey."
       processing: >-
