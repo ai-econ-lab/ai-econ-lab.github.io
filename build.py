@@ -148,6 +148,7 @@ SAMEM    = load("washing_samemonths.yaml")   # Jan-Jun vs same months a year ear
 JOBQ     = load("job_quality.yaml")
 EMPEXP   = load("employment_exposure.yaml")
 YBX      = load("yrkesbarometer_x_daioe.yaml")   # Arbetsförmedlingen's assessments by exposure (ML, 9 Dec 2026)
+BLSX     = load("bls_projections_x_daioe.yaml")    # BLS ten-year projections by exposure, US counterpart (ML, 11 Dec 2026)
 GOV      = load("governance.yaml")
 VOCAB    = load("vocabulary.yaml")
 BARRIERS = load("barriers.yaml")
@@ -3241,6 +3242,8 @@ def outcomes_section(explorers):
 
   {ybx_block()}
 
+  {blsx_block()}
+
   {working_conditions_block()}
 
   {akavia_outcomes_block()}
@@ -3505,6 +3508,108 @@ def ybx_block():
           f"assessment, covering {m['employees_covered']/1e6:.1f} of {m['employees_total']/1e6:.1f} million employees.",
           cls="psub", style="margin:8px 0 0", label="How the assessments move between rounds")}
   {figfooter("yrkesbarometer_x_daioe.csv", f"Arbetsförmedlingen, Yrkesbarometern, round {m['round']} ({m['round_name']}); employees: SCB YREG50BAS 2024; exposure: {m['ruler']}", svg_name="yrkesbarometer_x_daioe.svg", next_up="Yrkesbarometern, next round (June 2027)")}
+"""
+
+
+BLSX_CATS = (("faster", "Faster than average"), ("slower", "Slower"), ("decline", "Decline"))
+# Which occupations drive the rows that stand out. Editorial and round-specific, keyed by projection period; a new
+# round draws no notes until someone has read its occupation file (checked against occupations_2025_35.csv, 11 Dec).
+BLSX_NOTES = {"2025–35": {(0, 4): ("office and", "service clerks"), (0, 5): ("software up,", "secretaries down"),
+                         (1, 4): ("customer service,", "office clerks"), (1, 5): ("secretaries, sales", "representatives")}}
+
+
+def blsx_svg(d):
+    """US counterpart to ybx_svg (ML, 11 Dec 2026), same grammar and tones. Panel 1: 100 per cent stacked bars of
+    employees by BLS's projected employment change (faster than the all-occupation average, slower but not falling,
+    decline), in five equal groups of employees ranked by DAIOE exposure. Panel 2: the share of employees in
+    occupations where BLS itself names AI as lowering employment (Table 1.12), one bar per group, values at the bar
+    end. Rounded once, here, from the full-precision yaml."""
+    F = d["fifths"]
+    notes = BLSX_NOTES.get(d["meta"]["period"], {})
+    W = 640
+    x0, x1 = 168, 520                              # narrower than the Swedish chart: room for the notes
+    X = lambda v: v / 100 * (x1 - x0)
+    bh, step = 26, 36
+    ph = 44 + 5 * step + 22
+    ph2 = 30 + 5 * step + 6
+    H = ph + ph2
+    p = [f'<svg class="rankchart ybx" viewBox="0 0 {W} {H}" role="img" aria-label="Share of US employees by the '
+         f'Bureau of Labor Statistics&#39; projected employment change for their occupation, {h(d["meta"]["period"])}, '
+         f'and the share in occupations where BLS names AI as lowering employment, in five equal groups of employees '
+         f'ranked by generative-AI exposure">']
+    p.append(f'<text x="0" y="16" style="font-size:13.5px;font-weight:700;fill:var(--ink,#161d2b)">'
+             f'Projected employment change, {h(d["meta"]["period"])}</text>')
+    for i, r in enumerate(F):
+        y = 44 + i * step
+        p.append(f'<text x="{x0 - 10}" y="{y + 11}" text-anchor="end" style="font-size:12.5px;fill:var(--ink-2,#3a4657)">{YBX_ROWS[i]}</text>')
+        p.append(f'<text x="{x0 - 10}" y="{y + 25}" text-anchor="end" style="font-size:11px;fill:var(--muted,#65717f)">{r["occupations"]} occupations</text>')
+        left = 0.0
+        for j, (key, lab) in enumerate(BLSX_CATS):
+            v = float(r[key])
+            fill, ink = YBX_SEG[j]
+            if v > 0:
+                p.append(f'<rect x="{x0 + X(left):.1f}" y="{y}" width="{X(v):.1f}" height="{bh}" fill="{fill}" '
+                         f'stroke="var(--bg,#ffffff)" stroke-width="1"/>')
+            if v >= 7:
+                p.append(f'<text x="{x0 + X(left + v / 2):.1f}" y="{y + bh / 2 + 4.5:.1f}" text-anchor="middle" '
+                         f'style="font-size:12.5px;fill:{ink}">{v:.0f}</text>')
+            if i == 0:                             # outer labels flush to the bar ends, so a thin end segment cannot collide
+                lx, anc = ((x0, "start"), (x0 + X(left + v / 2), "middle"), (x1, "end"))[j]
+                p.append(f'<text x="{lx:.1f}" y="37" text-anchor="{anc}" '
+                         f'style="font-size:12.5px;font-weight:700;fill:{YBX_LABCOL[j]}">{lab}</text>')
+            left += v
+        for li, line in enumerate(notes.get((0, i + 1), ())):
+            n = len(notes[(0, i + 1)])
+            p.append(f'<text x="{x1 + 8}" y="{y + bh / 2 + 4.5 + (li - (n - 1) / 2) * 13:.1f}" '
+                     f'style="font-size:11.5px;font-style:italic;fill:var(--muted,#65717f)">{h(line)}</text>')
+    top = ph
+    p.append(f'<text x="0" y="{top + 16}" style="font-size:13.5px;font-weight:700;fill:var(--ink,#161d2b)">'
+             f'In occupations where BLS names AI as lowering employment</text>')
+    for i, r in enumerate(F):
+        y = top + 30 + i * step
+        v = float(r["ai_down"])
+        p.append(f'<text x="{x0 - 10}" y="{y + bh / 2 + 4.5:.1f}" text-anchor="end" style="font-size:12.5px;fill:var(--ink-2,#3a4657)">{YBX_ROWS[i]}</text>')
+        if v > 0:
+            p.append(f'<rect x="{x0}" y="{y}" width="{X(v):.1f}" height="{bh}" fill="var(--c2)"/>')
+        p.append(f'<text x="{x0 + X(v) + 6:.1f}" y="{y + bh / 2 + 4.5:.1f}" style="font-size:12.5px;fill:var(--ink,#161d2b)">{v:.0f}%</text>')
+        for li, line in enumerate(notes.get((1, i + 1), ())):
+            n = len(notes[(1, i + 1)])
+            p.append(f'<text x="{x0 + X(v) + 44:.1f}" y="{y + bh / 2 + 4.5 + (li - (n - 1) / 2) * 13:.1f}" '
+                     f'style="font-size:11.5px;font-style:italic;fill:var(--muted,#65717f)">{h(line)}</text>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+def blsx_block():
+    """Outcomes, US counterpart to ybx_block (ML, 11 Dec 2026: Sweden and the USA only). Every number is read from
+    data/bls_projections_x_daioe.yaml and rounded once, here. Unlike Arbetsförmedlingen, BLS builds AI into some of
+    its projections, so the paragraph says the chart is partly BLS's own view of AI. Exposure is not an effect."""
+    m = BLSX["meta"]
+    F = {r["fifth"]: r for r in BLSX["fifths"]}
+    pc = lambda x: f"{x:.0f}%"
+    return f"""<div class="grouphdr" id="bls-projections" style="margin-top:36px">United States: exposed office jobs projected to shrink, exposed professional jobs to grow</div>
+  <p class="secintro" style="margin-top:4px">Each year the US Bureau of Labor Statistics projects employment ten years
+    ahead for some 800 occupations. In its {h(m['period'])} projections, {pc(F[5]['faster'])} of employees in the most
+    exposed fifth work in occupations projected to grow faster than the all-occupation average of
+    {m['avg_change_pct']:.1f}%, against {pc(F[1]['faster'])} in the least exposed fifth, led by software developers.
+    Projected decline is concentrated one step down, in the fourth fifth ({pc(F[4]['decline'])}), where customer
+    service representatives and general office clerks are the largest occupations. Unlike Arbetsförmedlingen, BLS
+    builds AI into some of its projections: it names AI as lowering employment in {m['ai_down_occupations']}
+    occupations, which hold {pc(F[4]['ai_down'])} and {pc(F[5]['ai_down'])} of employees in the two most exposed
+    fifths and almost none below. The chart is therefore partly BLS's own view of AI. It compares exposure with a
+    projection; it is not an estimate of AI's effect.</p>
+  <div class="dotwrap">{blsx_svg(BLSX)}</div>
+  {folded(f"How the groups are built.[[note]] Occupations are the {m['covered']} of BLS's {m['line_items']} "
+          f"detailed occupations that DAIOE covers in its SOC 2018 version, holding {m['employment_covered_k']/1e3:.1f} "
+          f"of {m['employment_total_k']/1e3:.1f} million jobs in 2025. They are ranked by exposure and cut into five "
+          f"groups of equal employment, as for Sweden above. 'Faster than average' means projected growth above "
+          f"BLS's all-occupation {m['avg_change_pct']:.1f}%; 'slower' means growth from zero up to that average. BLS "
+          f"lists AI among the factors behind {m['ai_down_occupations']} occupations' projected fall in their share "
+          f"of employment and {m['ai_up_occupations']} occupations' rise. The two countries' charts are side by "
+          f"side, not on one scale: Arbetsförmedlingen rates job opportunities and demand, BLS projects employment "
+          f"counts.",
+          cls="psub", style="margin:8px 0 0", label="How the US groups are built")}
+  {figfooter("bls_projections_x_daioe.csv", f"BLS Employment Projections {m['period']} (Tables 1.2 and 1.12); employment 2025; exposure: {m['ruler']}", svg_name="bls_projections_x_daioe.svg", next_up="BLS Employment Projections, next round (September 2027)")}
 """
 
 
@@ -5559,6 +5664,16 @@ def emit_data(out):
     (d / "yrkesbarometer_x_daioe.svg").write_text(chart_standalone(ybx_svg(YBX),
         f"Arbetsförmedlingen's assessments by AI exposure (fifths of employees), {YBX['meta']['round_name']}",
         f"Arbetsförmedlingen, Yrkesbarometern {YBX['meta']['round']} x DAIOE · AI-Econ Lab"), encoding="utf-8")
+    with (d / "bls_projections_x_daioe.csv").open("w", newline="", encoding="utf-8") as f:
+        w = _csv.writer(f)
+        w.writerow(["period", "exposure_group", "occupations", "employees_thousands", "projected_faster_than_average_pct",
+                    "projected_slower_pct", "projected_decline_pct", "bls_names_ai_lowering_pct"])
+        for r in BLSX["fifths"]:
+            w.writerow([BLSX["meta"]["period"], YBX_ROWS[r["fifth"] - 1], r["occupations"], r["employees_k"],
+                        *(round(r[k], 1) for k in ("faster", "slower", "decline", "ai_down"))])
+    (d / "bls_projections_x_daioe.svg").write_text(chart_standalone(blsx_svg(BLSX),
+        f"BLS employment projections {BLSX['meta']['period']} by AI exposure (fifths of employees), United States",
+        f"BLS Employment Projections {BLSX['meta']['period']} x DAIOE · AI-Econ Lab"), encoding="utf-8")
     with (d / "occupation_tiers.csv").open("w", newline="", encoding="utf-8") as f:
         w = _csv.writer(f)
         # occupation is the official title, always in full: a data file has no width to run
