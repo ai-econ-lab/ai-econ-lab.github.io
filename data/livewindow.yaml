@@ -7,11 +7,11 @@ scored_fp: 834d746b92d55fb0
 asof: "16 Dec 2026"
 asof_iso: 2026-12-16
 window_days: 60
-n: 96644
-names_pct: 1.612
-floor_pct: 0.936
-names_ci: [1.535, 1.693]
-floor_ci: [0.878, 0.999]
-bare_band_pct: 3.304
+n: 98617
+names_pct: 1.619
+floor_pct: 0.939
+names_ci: [1.542, 1.7]
+floor_ci: [0.881, 1.001]
+bare_band_pct: 3.32
 excluded_off_definition: 0
-generated_at: "2026-12-16T00:19:47+00:00"
+generated_at: "2026-12-16T15:21:51+00:00"
