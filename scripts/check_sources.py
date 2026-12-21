@@ -28,7 +28,8 @@ Watched sources and why they need a human:
   scb_amu       SCB Arbetsmiljöundersökningen (working-conditions module) —
                 refresh_working_conditions.py needs a local DAIOE×SSYK
                 crosswalk, so it cannot run on the Action runner.
-  fred_rps      FRED RPS genAI adoption (US benchmark). Quarterly; detection
+  fred_rps      RPS genAI adoption (US benchmark), read from the authors' own
+                tracker since FRED began refusing scripts (21 Dec 2026). Detection
                 only, because the series carry caveats a machine should not
                 paper over. Running since 27 Jul 2026 and left out of this list
                 until 17 Aug 2026.
@@ -62,14 +63,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STATE_FILE = Path(__file__).resolve().parent / "watch_state.json"
 BARRIERS_GENERATOR = Path(__file__).resolve().parent / "refresh_barriers.py"
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+          "September", "October", "November", "December"]
 UA = {"User-Agent": "AIEL-monitor-watch (python-urllib; research use)"}
 
 
-def get(url, timeout=60, ua=True, gh_auth=False):
-    """Fetch a URL. ua=False sends no custom User-Agent.
-
-    FRED's edge times out on our identifying UA string but serves the stdlib default
-    fine, so the RPS watcher passes ua=False. Everywhere else we identify ourselves.
+def get(url, timeout=60, gh_auth=False):
+    """Fetch a URL, always identifying ourselves in the User-Agent.
 
     gh_auth=True attaches GH_TOKEN to an api.github.com call. Unauthenticated, that
     API allows 60 requests/hour PER IP, and Action runners share a pool of IPs, so
@@ -79,7 +79,7 @@ def get(url, timeout=60, ua=True, gh_auth=False):
     for this repository. Absent (running locally without a token), we fall back to
     the unauthenticated call rather than failing.
     """
-    headers = dict(UA) if ua else {}
+    headers = dict(UA)
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if gh_auth and token:
         headers["Authorization"] = f"Bearer {token}"
@@ -143,27 +143,36 @@ def watch_scb_amu(state):
 
 
 def watch_fred_rps(state):
-    """New quarterly observation in the US genAI adoption benchmark (FRED category 8).
+    """New wave of the US genAI adoption benchmark (Real-Time Population Survey).
 
-    The Real-Time Population Survey (Bick, Blandin and Deming, Management Science 2026)
-    is the best-documented US counterpart to our Swedish adoption measures. Detection
-    only: a new quarter is a prompt to decide where, if anywhere, the number belongs —
-    the series carry real caveats (quota-sampled Qualtrics panel, self-reported time
-    savings, an awareness gate) that a machine should not paper over. Full review in
-    lab-infrastructure/ai-monitor/notes/fred-rps-genai_2026-07-27.md.
+    The survey (Bick, Blandin and Deming, Management Science 2026) is the best-documented
+    US counterpart to our Swedish adoption measures. Detection only: a new wave is a prompt
+    to decide where, if anywhere, the number belongs, because the series carry real caveats
+    (quota-sampled Qualtrics panel, self-reported time savings, an awareness gate). Full
+    review in lab-infrastructure/ai-monitor/notes/fred-rps-genai_2026-07-27.md.
+
+    We read the authors' own tracker, not FRED's mirror of it. On 21 Dec 2026 FRED answered
+    403 to scripts, from the Action runner and from a laptop alike. The tracker's robots.txt
+    allows crawling, and it is the origin of the series. The function and state names are
+    kept: data/us_adoption_rps.yaml points here by name.
     """
-    csv_text = get("https://fred.stlouisfed.org/graph/fredgraph.csv"
-                   "?id=RPSGENAIUSAGESHAREALL", ua=False).decode("utf-8", "replace")
-    rows = [r for r in csv_text.strip().splitlines()[1:] if "," in r]
-    latest_date, latest_val = rows[-1].split(",")[0], rows[-1].split(",")[1]
-    if latest_date > state.get("fred_rps_seen", ""):
-        state["fred_rps_seen"] = latest_date
-        return (f"FRED RPS genAI adoption: new observation {latest_date} — US benchmark refreshed",
-                f"RPSGENAIUSAGESHAREALL now reports {float(latest_val):.1f}% of US adults 18-64 "
-                f"using genAI as of {latest_date}. 130 series in the category (adoption, "
-                "used-for-work-last-week, time savings, work hours assisted; each overall and by "
-                "industry and occupation), all at "
-                "https://fred.stlouisfed.org/graph/fredgraph.csv?id=<SERIES_ID>.\n\n"
+    page = get("https://www.genaiadoptiontracker.com/", timeout=30).decode("utf-8", "replace")
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", page))
+    # The first headline card: "GenAI usage 61.0% of the U.S. population ... November 2026".
+    m = re.search(r"GenAI usage (\d+(?:\.\d+)?)% of the U\.S\. population aged 18-64 uses genAI "
+                  r"([A-Z][a-z]+) (20\d\d)", text)
+    if not m or m[2] not in MONTHS:
+        # A redesigned page must turn the run red, never read as "nothing new".
+        raise ValueError("headline adoption card not found on genaiadoptiontracker.com; "
+                         "the page has changed, update the pattern")
+    pct, wave = float(m[1]), f"{m[3]}-{MONTHS.index(m[2]) + 1:02d}-01"
+    if wave > state.get("fred_rps_seen", ""):
+        state["fred_rps_seen"] = wave
+        return (f"RPS genAI adoption: new wave {m[2]} {m[3]} — US benchmark refreshed",
+                f"The authors' tracker (https://www.genaiadoptiontracker.com/) now reports {pct:.1f}% "
+                f"of US adults 18-64 using genAI, {m[2]} {m[3]}. The same series is on FRED as "
+                "RPSGENAIUSAGESHAREALL (https://fred.stlouisfed.org/categories/8), which has to be "
+                "opened in a browser: FRED refuses scripts since December 2026.\n\n"
                 "Before using any of it, re-read the caveats in "
                 "lab-infrastructure/ai-monitor/notes/fred-rps-genai_2026-07-27.md: denominators "
                 "differ across families (all 18-64s vs employed), time savings is a "
