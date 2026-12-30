@@ -9,11 +9,17 @@
 # its figures are refreshed right before release. To release: delete the entry and rebuild.
 
 # November 2026 released 9 Nov 2026 (ML: EN and SV approved, no proofreading round this time).
-hold: {}
+# January 2027 (ML, 30 Dec 2026): held until ML signs, planned 14-15 January; the site keeps the
+# December issue. February is held because its theme waits for its source; see month 2.
+hold:
+  "2027-01": {show: "2026-12"}
+  "2027-02": {show: "2027-01"}
 
 months:
-  1:  {title_en: "Augmentation or automation?",              title_sv: "Förstärkning eller automatisering?",       theme: demand}
-  2:  {title_en: "Which AI skills employers want",           title_sv: "AI-kompetenser i jobbannonserna",          theme: demand}
+  # Months 1 and 2 swapped 30 Dec 2026 (ML). "Augmentation or automation?" has no chart of its own yet
+  # and moves to the month its source is public; do not publish it on the `demand` placeholder.
+  1:  {title_en: "Which AI skills employers want",           title_sv: "AI-kompetenser i jobbannonserna",          theme: demand}
+  2:  {title_en: "Augmentation or automation?",              title_sv: "Förstärkning eller automatisering?",       theme: demand}
   3:  {title_en: "Canaries: young workers and entry-level",  title_sv: "Kanariefåglar: unga och instegsjobb",       theme: outcomes}
   4:  {title_en: "Different boats: gender and AI",           title_sv: "Olika båtar: kön och AI",                   theme: outcomes}
   5:  {title_en: "Who is adopting AI? Firms",                title_sv: "Vem använder AI? Företagen",                theme: adoption}
