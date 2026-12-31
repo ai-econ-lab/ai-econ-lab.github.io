@@ -4,14 +4,14 @@
 definition: v1.7
 definition_fp: 3b8c171efd1aec68
 scored_fp: 834d746b92d55fb0
-asof: "30 Dec 2026"
-asof_iso: 2026-12-30
+asof: "31 Dec 2026"
+asof_iso: 2026-12-31
 window_days: 60
-n: 95482
-names_pct: 1.795
-floor_pct: 1.056
-names_ci: [1.713, 1.881]
-floor_ci: [0.993, 1.123]
-bare_band_pct: 3.55
+n: 95917
+names_pct: 1.796
+floor_pct: 1.052
+names_ci: [1.714, 1.882]
+floor_ci: [0.989, 1.119]
+bare_band_pct: 3.538
 excluded_off_definition: 0
-generated_at: "2026-12-30T11:51:10+00:00"
+generated_at: "2026-12-31T12:16:07+00:00"
